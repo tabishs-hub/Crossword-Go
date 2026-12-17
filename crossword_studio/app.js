@@ -295,8 +295,21 @@ const WORD_BANK = [
  ["RELIC","Object preserved from the past","history"],
  ["DYNASTY","Series of rulers from one family","history"]
 ];
+function getUniqueWordBank() {
+  const unique = new Map();
+  WORD_BANK.forEach(([word, clue, category]) => {
+    const key = String(word || "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (!key) return;
+    const previous = unique.get(key);
+    if (!previous || (!previous[2] && category) || (previous[2] === "general" && category && category !== "general")) {
+      unique.set(key, [key, String(clue || "").trim(), category || "general"]);
+    }
+  });
+  return [...unique.values()];
+}
+
 function shuffledWordBank(seedText) {
-  const arr = WORD_BANK.slice();
+  const arr = getUniqueWordBank();
   let seed = Array.from(String(seedText)).reduce((a,c)=>((a*31)+c.charCodeAt(0))>>>0, 2166136261);
   for (let i=arr.length-1;i>0;i--) { seed=(seed*1664525+1013904223)>>>0; const j=seed%(i+1); [arr[i],arr[j]]=[arr[j],arr[i]]; }
   return arr;
@@ -307,18 +320,28 @@ function buildDailyLevel() {
   return autoBuildLevel(`daily_${key}`, `Daily Challenge (${key})`, 120, dailyWords);
 }
 function buildFreshGeneratedLevel(topic = "all", difficulty = "mixed") {
-  const pool = shuffledWordBank(`${Date.now()}-${Math.random()}-${topic}-${difficulty}`).filter(([word, clue, category]) => {
-    const matchesTopic = topic === "all" || category === topic || (topic === "nature" && ["geography"].includes(category));
+  const matchesDifficulty = word => {
     const length = String(word || "").length;
-    const matchesDifficulty = difficulty === "mixed" ||
+    return difficulty === "mixed" ||
       (difficulty === "easy" && length >= 3 && length <= 5) ||
       (difficulty === "medium" && length >= 5 && length <= 7) ||
       (difficulty === "hard" && length >= 7 && length <= 10);
-    return matchesTopic && matchesDifficulty;
-  });
-  const fallback = shuffledWordBank(`fallback-${Date.now()}-${topic}`).filter(([word]) => String(word).length <= 10);
-  const source = pool.length >= 8 ? pool : fallback;
-  const selected = source.slice(0, 22);
+  };
+  const allWords = shuffledWordBank(`${Date.now()}-${Math.random()}-${topic}-${difficulty}`);
+  const pool = allWords.filter(([word, clue, category]) =>
+    (topic === "all" || category === topic || (topic === "nature" && category === "geography")) && matchesDifficulty(word)
+  );
+  const source = pool.length ? pool : allWords.filter(([word]) => matchesDifficulty(word));
+  const recentWords = new Set(Array.isArray(store.generatedWordHistory) ? store.generatedWordHistory : []);
+  const fresh = source.filter(([word]) => !recentWords.has(word));
+  const selectedPool = fresh.length >= Math.min(8, source.length) ? fresh : source;
+  const selected = selectedPool.slice(0, 22);
+  const signature = selected.map(([word]) => word).sort().join("|");
+  const priorSets = Array.isArray(store.generatedPuzzleHistory) ? store.generatedPuzzleHistory : [];
+  if (priorSets.includes(signature) && selectedPool.length > selected.length) {
+    const alternative = selectedPool.slice(1).concat(selectedPool.slice(0, 1)).slice(0, 22);
+    if (alternative.map(([word]) => word).sort().join("|") !== signature) selected.splice(0, selected.length, ...alternative);
+  }
   const id = `gen_${Date.now()}_${Math.floor(Math.random()*100000)}`;
   const categoryLabel = topic === "all" ? "Mixed Topics" : topic.charAt(0).toUpperCase() + topic.slice(1);
   const difficultyLabel = difficulty === "mixed" ? "Mixed" : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
@@ -326,6 +349,8 @@ function buildFreshGeneratedLevel(topic = "all", difficulty = "mixed") {
   level.category = topic;
   level.difficulty = difficulty;
   level.bankSize = source.length;
+  store.generatedWordHistory = [...(store.generatedWordHistory || []), ...selected.map(([word]) => word)].slice(-90);
+  store.generatedPuzzleHistory = [...priorSets, selected.map(([word]) => word).sort().join("|")].slice(-24);
   store.generatedCount = (store.generatedCount || 0) + 1;
   store.customPuzzles.push(level);
   if (store.customPuzzles.length > 30) store.customPuzzles.splice(0, store.customPuzzles.length - 30);
@@ -523,6 +548,9 @@ const store = {
   customStageBg: null,
   claimedBonuses: [],
   customPuzzles: [],
+  generatedWordHistory: [],
+  generatedPuzzleHistory: [],
+  generatedCount: 0,
   levelState: {},
   playerName: "Puzzle Explorer",
   playerAvatar: "🧩",
@@ -553,6 +581,9 @@ try {
     if (!CHARACTERS.some(c => c.id === store.selectedCharId)) store.selectedCharId = "c01";
     if (!Array.isArray(store.claimedBonuses)) store.claimedBonuses = [];
     if (!Array.isArray(store.customPuzzles)) store.customPuzzles = [];
+    if (!Array.isArray(store.generatedWordHistory)) store.generatedWordHistory = [];
+    if (!Array.isArray(store.generatedPuzzleHistory)) store.generatedPuzzleHistory = [];
+    if (!Number.isFinite(store.generatedCount)) store.generatedCount = 0;
     if (!store.customCharImages || typeof store.customCharImages !== "object") store.customCharImages = {};
     if (!store.levelState || typeof store.levelState !== "object") store.levelState = {};
     if (!store.playerStats || typeof store.playerStats !== "object") store.playerStats = {};
