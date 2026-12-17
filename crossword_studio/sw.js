@@ -1,4 +1,4 @@
-const CACHE_NAME = "crossword-go-shell-v8";
+const CACHE_NAME = "crossword-go-shell-v9";
 const CORE_ASSETS = [
   "./", "./index.html", "./play.html", "./daily.html", "./profile.html",
   "./roster.html", "./ai.html", "./settings.html", "./styles.css",
