@@ -333,93 +333,123 @@ function buildFreshGeneratedLevel(topic = "all", difficulty = "mixed") {
 }
 
 function autoBuildLevel(id, title, bonusCoins, wordPairs) {
+  const seen = new Set();
   const cleaned = wordPairs
     .map(([w, clue]) => ({
       word: String(w || "").toUpperCase().replace(/[^A-Z]/g, ""),
       clue: String(clue || "Custom clue").trim()
     }))
-    .filter(item => item.word.length >= 3 && item.word.length <= 11);
+    .filter(item => item.word.length >= 3 && item.word.length <= 11)
+    .filter(item => {
+      if (seen.has(item.word)) return false;
+      seen.add(item.word);
+      return true;
+    });
 
-  const size = 13;
-  const grid = Array.from({ length: size }, () => Array(size).fill(null));
-  const placed = [];
+  const size = 15;
+  const center = Math.floor(size / 2);
+  let best = null;
 
-  function canPlace(word, r, c, dir) {
-    const dr = dir === "down" ? 1 : 0;
-    const dc = dir === "across" ? 1 : 0;
-    const endR = r + dr * (word.length - 1);
-    const endC = c + dc * (word.length - 1);
-    if (r < 0 || c < 0 || endR >= size || endC >= size) return false;
+  function buildAttempt(attempt) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(null));
+    const placed = [];
 
-    const beforeR = r - dr, beforeC = c - dc;
-    const afterR = endR + dr, afterC = endC + dc;
-    if (beforeR >= 0 && beforeC >= 0 && grid[beforeR][beforeC] !== null) return false;
-    if (afterR < size && afterC < size && grid[afterR][afterC] !== null) return false;
+    function canPlace(word, r, c, dir) {
+      const dr = dir === "down" ? 1 : 0;
+      const dc = dir === "across" ? 1 : 0;
+      const endR = r + dr * (word.length - 1);
+      const endC = c + dc * (word.length - 1);
+      if (r < 0 || c < 0 || endR >= size || endC >= size) return false;
 
-    for (let i = 0; i < word.length; i++) {
-      const cr = r + dr * i;
-      const cc = c + dc * i;
-      const existing = grid[cr][cc];
-      if (existing !== null && existing !== word[i]) return false;
-      if (existing === null) {
-        const perp1R = cr + dc, perp1C = cc + dr;
-        const perp2R = cr - dc, perp2C = cc - dr;
-        if (perp1R >= 0 && perp1R < size && perp1C >= 0 && perp1C < size && grid[perp1R][perp1C] !== null) return false;
-        if (perp2R >= 0 && perp2R < size && perp2C >= 0 && perp2C < size && grid[perp2R][perp2C] !== null) return false;
-      }
-    }
-    return true;
-  }
+      const beforeR = r - dr, beforeC = c - dc;
+      const afterR = endR + dr, afterC = endC + dc;
+      if (beforeR >= 0 && beforeC >= 0 && grid[beforeR][beforeC] !== null) return false;
+      if (afterR < size && afterC < size && grid[afterR][afterC] !== null) return false;
 
-  function placeAt(word, clue, r, c, dir) {
-    const dr = dir === "down" ? 1 : 0;
-    const dc = dir === "across" ? 1 : 0;
-    for (let i = 0; i < word.length; i++) {
-      grid[r + dr * i][c + dc * i] = word[i];
-    }
-    placed.push({ word, clue, r, c, dir });
-  }
-
-  if (cleaned.length > 0) {
-    const first = cleaned[0];
-    const startC = Math.max(1, Math.floor((size - first.word.length) / 2));
-    placeAt(first.word, first.clue, 5, startC, "across");
-  }
-
-  for (let idx = 1; idx < cleaned.length; idx++) {
-    const { word, clue } = cleaned[idx];
-    let didPlace = false;
-
-    for (const p of placed) {
-      const nextDir = p.dir === "across" ? "down" : "across";
-      for (let i = 0; i < p.word.length && !didPlace; i++) {
-        for (let j = 0; j < word.length && !didPlace; j++) {
-          if (p.word[i] !== word[j]) continue;
-          const pr = p.dir === "down" ? p.r + i : p.r;
-          const pc = p.dir === "across" ? p.c + i : p.c;
-          const sr = nextDir === "down" ? pr - j : pr;
-          const sc = nextDir === "across" ? pc - j : pc;
-          if (canPlace(word, sr, sc, nextDir)) {
-            placeAt(word, clue, sr, sc, nextDir);
-            didPlace = true;
+      let intersections = 0;
+      for (let i = 0; i < word.length; i++) {
+        const cr = r + dr * i, cc = c + dc * i;
+        const existing = grid[cr][cc];
+        if (existing !== null && existing !== word[i]) return false;
+        if (existing !== null) intersections++;
+        else {
+          const sideA = dir === "across" ? [cr - 1, cc] : [cr, cc - 1];
+          const sideB = dir === "across" ? [cr + 1, cc] : [cr, cc + 1];
+          for (const [sr, sc] of [sideA, sideB]) {
+            if (sr >= 0 && sr < size && sc >= 0 && sc < size && grid[sr][sc] !== null) return false;
           }
         }
       }
+      return intersections;
     }
 
-    if (!didPlace) {
-      for (let r = 1; r < size - 1 && !didPlace; r += 2) {
-        for (let c = 1; c < size - word.length - 1 && !didPlace; c++) {
-          if (canPlace(word, r, c, "across")) {
-            placeAt(word, clue, r, c, "across");
-            didPlace = true;
+    function place(word, clue, r, c, dir) {
+      const dr = dir === "down" ? 1 : 0;
+      const dc = dir === "across" ? 1 : 0;
+      for (let i = 0; i < word.length; i++) grid[r + dr * i][c + dc * i] = word[i];
+      placed.push({ word, clue, r, c, dir });
+    }
+
+    if (!cleaned.length) return { grid, placed, score: 0 };
+    const shuffled = cleaned.slice().sort((a, b) =>
+      (b.word.length - a.word.length) || (Math.random() - 0.5)
+    );
+    const seed = shuffled.shift();
+    const seedC = Math.max(0, Math.min(size - seed.word.length, center - Math.floor(seed.word.length / 2)));
+    place(seed.word, seed.clue, center, seedC, "across");
+
+    for (const item of shuffled) {
+      let bestSpot = null;
+      let bestSpotScore = -Infinity;
+      for (const existing of placed) {
+        const dir = existing.dir === "across" ? "down" : "across";
+        for (let a = 0; a < existing.word.length; a++) {
+          for (let b = 0; b < item.word.length; b++) {
+            if (existing.word[a] !== item.word[b]) continue;
+            const crossR = existing.dir === "across" ? existing.r : existing.r + a;
+            const crossC = existing.dir === "across" ? existing.c + a : existing.c;
+            const r = dir === "down" ? crossR - b : crossR;
+            const c = dir === "across" ? crossC - b : crossC;
+            const intersections = canPlace(item.word, r, c, dir);
+            if (!intersections) continue;
+            const endR = r + (dir === "down" ? item.word.length - 1 : 0);
+            const endC = c + (dir === "across" ? item.word.length - 1 : 0);
+            const centerPenalty = Math.abs((r + endR) / 2 - center) + Math.abs((c + endC) / 2 - center);
+            const score = intersections * 100 - centerPenalty + Math.random() * (attempt + 1);
+            if (score > bestSpotScore) {
+              bestSpotScore = score;
+              bestSpot = { r, c, dir };
+            }
           }
         }
       }
+      if (bestSpot) place(item.word, item.clue, bestSpot.r, bestSpot.c, bestSpot.dir);
     }
+
+    const intersections = placed.reduce((sum, p) => {
+      let count = 0;
+      for (let i = 0; i < p.word.length; i++) {
+        const r = p.r + (p.dir === "down" ? i : 0);
+        const c = p.c + (p.dir === "across" ? i : 0);
+        const crossing = placed.some(other => other !== p &&
+          (other.dir !== p.dir) &&
+          (other.dir === "across"
+            ? r === other.r && c >= other.c && c < other.c + other.word.length && other.word[c - other.c] === p.word[i]
+            : c === other.c && r >= other.r && r < other.r + other.word.length && other.word[r - other.r] === p.word[i]));
+        if (crossing) count++;
+      }
+      return sum + count;
+    }, 0);
+    const score = placed.length * 1000 + intersections * 12;
+    return { grid, placed, score };
   }
 
-  const words = placed.map((item, idx) => ({
+  for (let attempt = 0; attempt < 36; attempt++) {
+    const candidate = buildAttempt(attempt);
+    if (!best || candidate.score > best.score) best = candidate;
+  }
+
+  const words = (best?.placed || []).map((item, idx) => ({
     id: `W${idx + 1}`,
     num: idx + 1,
     dir: item.dir,
