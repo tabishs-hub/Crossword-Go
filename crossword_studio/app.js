@@ -926,6 +926,8 @@ function renderProfilePage() {
   const bar = document.getElementById("profile-xp-bar");
   const stats = store.playerStats;
   if (name) name.textContent = store.playerName;
+  const usernameDisplay=document.getElementById("profile-username-display"); if(usernameDisplay) usernameDisplay.textContent=store.playerName;
+  const levelDetail=document.getElementById("profile-level-detail"); if(levelDetail) levelDetail.textContent="Level "+progress.level;
   if (avatar) { if (store.playerPhoto) { avatar.replaceChildren(); const img = document.createElement("img"); img.src = store.playerPhoto; img.alt = "Profile picture"; avatar.appendChild(img); } else avatar.textContent = store.playerAvatar; }
   const bioDisplay = document.getElementById("profile-display-bio");
   if (bioDisplay) bioDisplay.textContent = store.playerBio || "Add a short bio to introduce yourself.";
@@ -2171,4 +2173,4 @@ function initDailyAndBuilderPage() {
 window.addEventListener("load", () => { initVerifiedPuzzleCatalog(); });
 
 // Visible-tab play-time tracking, stored locally on this device.
-(function trackPlayTime(){if(window.__cgPlayTimeTracker)return;window.__cgPlayTimeTracker=true;let last=Date.now();const flush=()=>{const now=Date.now();if(!document.hidden)store.totalPlaySeconds=(store.totalPlaySeconds||0)+Math.max(0,Math.min(90,Math.floor((now-last)/1000)));last=now;saveStore();const out=document.getElementById("profile-time-played");if(out){const h=Math.floor(store.totalPlaySeconds/3600),m=Math.floor((store.totalPlaySeconds%3600)/60);out.textContent=h?h+"h "+m+"m":m+" min;}};setInterval(flush,30000);document.addEventListener("visibilitychange",()=>{flush();last=Date.now();});window.addEventListener("pagehide",flush);})();
+(function trackPlayTime(){if(window.__cgPlayTimeTracker)return;window.__cgPlayTimeTracker=true;let last=Date.now();const flush=()=>{const now=Date.now();if(!document.hidden)store.totalPlaySeconds=(store.totalPlaySeconds||0)+Math.max(0,Math.min(90,Math.floor((now-last)/1000)));last=now;saveStore();const out=document.getElementById("profile-time-played");if(out){const h=Math.floor(store.totalPlaySeconds/3600),m=Math.floor((store.totalPlaySeconds%3600)/60);out.textContent=h?h+"h "+m+"m":m+" min";}};setInterval(flush,30000);document.addEventListener("visibilitychange",()=>{flush();last=Date.now();});window.addEventListener("pagehide",flush);})();
