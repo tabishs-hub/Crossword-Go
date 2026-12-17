@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <title>Crossword Go! — Play</title>
-  <link rel="stylesheet" href="styles.css?v=20261217-layout3"><link rel="stylesheet" href="premium.css?v=20261217-companion-layout-emergency" /><link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="styles.css?v=20261217-layout3"><link rel="stylesheet" href="premium.css?v=20261217-responsive-nav" /><link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="phaseBC.css">
 </head>
 <body class="page-play theme-sky">
@@ -13,7 +13,7 @@
   <input type="file" id="upload-stage-bg" accept="image/*" style="display:none" />
 
   <div class="game-hud">
-    <a class="hud-home" href="index.html" aria-label="Home">⌂</a>
+    <a class="hud-home" href="index.html" aria-label="Home">⌂</a><button class="hud-menu-trigger" type="button" data-menu-toggle aria-label="Open menu">☰</button>
     <select id="level-select" aria-label="Select Puzzle" onchange="switchLevel(this.value)"></select>
     <button id="sound-btn" onclick="toggleSound()">🔊</button>
     <button onclick="toggleDir()">↔ <span id="dir-label">Across</span></button>
@@ -135,7 +135,7 @@
   </main>
 
   <nav class="game-bottom-nav" aria-label="Game navigation"><a href="index.html">🏠<small>Home</small></a><a href="play.html">🎮<small>Play</small></a><a href="ai.html">🧩<small>Discover</small></a><a href="roster.html">🧑‍🚀<small>Heroes</small></a><a href="profile.html">👤<small>Profile</small></a><a href="login.html">🔐<small>Account</small></a></nav>
-  <script src="app.js?v=20261217-profile2"></script><script src="premium.js?v=20261217-companion-recovery"></script>
+  <script src="app.js?v=20261217-profile2"></script><script src="premium.js?v=20261217-responsive-nav"></script>
   <script>
     initPuzzlePage();
   </script>
