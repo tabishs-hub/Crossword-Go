@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Crossword Go! — 20 Characters & Perks</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css" /><link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="phaseBC.css">
+</head>
+<body class="page-characters theme-sky">
+<main class="subpage-container">
+    <section class="subpage-hero">
+      <div>
+        <h1>Character Roster — Male &amp; Female</h1>
+        <p class="muted-copy">
+          Characters <strong>#1 (Elena)</strong> and <strong>#2 (Marcus)</strong> start unlocked for free.
+          Unlock characters <strong>#3–#20</strong> with coins earned from solving words, clearing puzzles, or completing the Daily Challenge.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-box"><span>Unlocked</span><strong id="full-unlocked-count">2 / 20</strong></div>
+        <div class="stat-box"><span>Equipped</span><strong id="full-equipped-name">Elena</strong></div>
+      </div>
+    </section>
+
+    <div class="roster-filters" aria-label="Filter characters">
+      <button class="filter-btn active" data-rfilter="all" onclick="setFullRosterFilter('all')">All 20</button>
+      <button class="filter-btn" data-rfilter="Male" onclick="setFullRosterFilter('Male')">Male</button>
+      <button class="filter-btn" data-rfilter="Female" onclick="setFullRosterFilter('Female')">Female</button>
+      <button class="filter-btn" data-rfilter="unlocked" onclick="setFullRosterFilter('unlocked')">Unlocked</button>
+      <button class="filter-btn" data-rfilter="locked" onclick="setFullRosterFilter('locked')">Locked</button>
+    </div>
+    <div id="full-roster-grid" class="full-roster-grid"></div>
+  </main>
+
+  <nav class="game-bottom-nav" aria-label="Game navigation"><a href="index.html">🏠<small>Home</small></a><a href="play.html">🎮<small>Play</small></a><a href="ai.html">🧩<small>Discover</small></a><a href="roster.html">🧑‍🚀<small>Heroes</small></a><a href="profile.html">👤<small>Profile</small></a></nav>
+  <script src="app.js"></script><script src="premium.js"></script>
+  <script>
+    initRosterPage();
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="phaseBC.js"></script>
+</body>
+</html>

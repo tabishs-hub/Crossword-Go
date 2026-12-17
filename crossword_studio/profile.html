@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Crossword Go! — Player Profile</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css" /><link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="phaseBC.css">
+</head>
+<body class="page-profile theme-sky">
+<main class="profile-page">
+    <section class="profile-hero panel-card">
+      <div class="profile-identity">
+        <div id="profile-display-avatar" class="profile-avatar">🧩</div>
+        <div>
+          <p class="eyebrow">PLAYER PROFILE</p>
+          <h1 id="profile-display-name">Puzzle Explorer</h1>
+          <span id="profile-level" class="pill-badge">Level 1</span>
+        </div>
+      </div>
+      <div class="xp-panel">
+        <div class="xp-label-row"><strong>Experience</strong><span id="profile-xp">0 / 100 XP</span></div>
+        <div class="xp-track"><div id="profile-xp-bar" class="xp-fill"></div></div>
+        <p class="muted-copy">Solve words and complete puzzles to earn XP and level up.</p>
+      </div>
+    </section>
+
+    <section class="profile-rank-card panel-card">
+      <div class="rank-season-top"><div><span class="eyebrow">COMPETITIVE PROGRESSION</span><h2 id="rank-tier-name">🥉 Bronze League</h2></div><strong id="rank-points-value">0 RP</strong></div>
+      <div class="rank-progress quest-rank-progress"><span id="rank-progress-fill"></span></div>
+      <p id="rank-progress-label">0 / 100 RP · Next: Silver</p>
+      <small>Local rank ladder. Rank points are earned by completing puzzles and daily missions.</small>
+    </section>
+    <div class="profile-layout">
+      <section class="panel-card">
+        <div class="panel-head"><h2>Edit Player Identity</h2><span class="pill-badge">Local profile</span></div>
+        <label class="field-label" for="profile-name">Display name</label>
+        <input id="profile-name" class="text-input" maxlength="18" placeholder="Your player name" />
+        <label class="field-label" for="profile-avatar">Choose avatar</label>
+        <select id="profile-avatar" class="text-input">
+          <option>🧩</option><option>🦊</option><option>🐼</option><option>🐸</option>
+          <option>🐯</option><option>🐙</option><option>🦉</option><option>🐲</option>
+          <option>👾</option><option>🤖</option><option>🧙</option><option>🦄</option>
+        </select>
+        <button class="primary" onclick="savePlayerProfile()">Save Profile</button>
+        <p id="profile-feedback" class="feedback-note" aria-live="polite"></p>
+        <p class="muted-copy small-note">Your profile currently saves in this browser only. Online accounts and cross-device cloud saves are planned for a later backend phase.</p>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-head"><h2>Player Statistics</h2><span class="pill-badge">Tracked stats</span></div>
+        <div class="profile-stat-grid">
+          <div class="stat-box"><span>Words solved</span><strong id="stat-words">0</strong></div>
+          <div class="stat-box"><span>Puzzles completed</span><strong id="stat-puzzles">0</strong></div>
+          <div class="stat-box"><span>Hints viewed</span><strong id="stat-hints">0</strong></div>
+          <div class="stat-box"><span>Letters revealed</span><strong id="stat-reveals">0</strong></div>
+          <div class="stat-box"><span>Coins earned</span><strong id="stat-coins-earned">0</strong></div>
+          <div class="stat-box"><span>Daily streak</span><strong id="stat-streak">0 days</strong></div>
+          <div class="stat-box"><span>Best puzzle time</span><strong id="stat-best-time">—</strong></div>
+        </div>
+        <p class="muted-copy small-note">Statistics begin tracking from this update. Existing saved coins and earlier puzzle history are preserved, but aren't guessed or backfilled.</p>
+      </section>
+    </div>
+
+    <section class="panel-card">
+      <div class="panel-head"><h2>Achievements</h2><span class="pill-badge">Unlock milestones</span></div>
+      <div id="achievement-grid" class="achievement-grid"></div>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head"><h2>My Inventory</h2><span class="pill-badge">Collection</span></div>
+      <p class="muted-copy">Your unlocked characters and available stage themes are collected here.</p>
+      <div id="inventory-grid" class="inventory-grid"></div>
+    </section>
+  </main>
+
+  <nav class="game-bottom-nav" aria-label="Game navigation"><a href="index.html">🏠<small>Home</small></a><a href="play.html">🎮<small>Play</small></a><a href="ai.html">🧩<small>Discover</small></a><a href="roster.html">🧑‍🚀<small>Heroes</small></a><a href="profile.html">👤<small>Profile</small></a></nav>
+  <script src="app.js"></script><script src="premium.js"></script>
+  <script>initProfilePage();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="phaseBC.js"></script>
+</body>
+</html>

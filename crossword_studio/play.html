@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Crossword Go! — Play</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css" /><link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="phaseBC.css">
+</head>
+<body class="page-play theme-sky">
+  <input type="file" id="upload-character" accept="image/*" style="display:none" />
+  <input type="file" id="upload-stage-bg" accept="image/*" style="display:none" />
+
+  <div class="game-hud">
+    <a class="hud-home" href="index.html" aria-label="Home">⌂</a>
+    <select id="level-select" aria-label="Select Puzzle" onchange="switchLevel(this.value)"></select>
+    <button id="sound-btn" onclick="toggleSound()">🔊</button>
+    <button onclick="toggleDir()">↔ <span id="dir-label">Across</span></button>
+    <button class="gold" onclick="showWordHint()">💡</button>
+    <button onclick="revealLetter()">✨</button>
+    <button onclick="checkWord()">Check</button>
+    <button class="primary" onclick="checkAll()">Finish</button>
+    <button onclick="clearGrid()">Clear</button>
+  </div>
+
+  <main class="workspace">
+    <!-- Character Stage & Quick Roster -->
+    <aside class="character-panel">
+      <div class="stage-controls">
+        <label for="theme-select">Stage:</label>
+        <select id="theme-select" onchange="setStageTheme(this.value)">
+          <option value="theme-sky">Sky Blue</option>
+          <option value="theme-lavender">Lavender</option>
+          <option value="theme-mint">Mint Fresh</option>
+          <option value="theme-peach">Peach Pop</option>
+          <option value="theme-ocean">Ocean</option>
+          <option value="theme-midnight">Midnight</option>
+        </select>
+      </div>
+
+      <div id="stage-box" class="stage-box">
+        <span id="char-badge" class="char-badge">Female • Energetic</span>
+        <span id="char-slot-tag" class="char-slot-tag">#1 FREE</span>
+        <div id="character-rig" class="character-rig anim-bounce" tabindex="0" role="button" aria-label="Animate character">
+          <div id="default-character" class="default-rig">
+            <div id="char-head" class="char-head">
+              <div id="char-accessory" class="char-accessory"></div>
+              <div id="char-hair" class="char-hair"></div>
+              <div class="char-eyes">
+                <span class="char-eye"></span>
+                <span class="char-eye"></span>
+              </div>
+              <div id="char-mouth" class="char-mouth"></div>
+            </div>
+            <div id="char-torso" class="char-torso">
+              <div id="char-collar" class="char-collar"></div>
+              <span id="char-emblem" class="char-emblem"></span>
+            </div>
+          </div>
+          <img id="custom-character-img" class="custom-char" style="display:none;" alt="Custom character" />
+        </div>
+      </div>
+
+      <div class="speech-bubble">
+        <strong id="char-name-label">Elena</strong>
+        <span id="guide-dialogue">Ready to solve! Every completed word earns coins.</span>
+        <div id="char-perk-line" class="perk-sub">Perk: +5 bonus coins per solved word</div>
+      </div>
+
+      <button id="unlock-char-btn" class="gold" style="display:none;" onclick="unlockSelectedCharacter()"></button>
+
+      <p class="muted-copy character-page-link">Manage and unlock all characters on the <a href="roster.html">Characters page</a>.</p>
+    </aside>
+
+    <!-- Main Crossword Grid + Touch Keyboard -->
+    <section class="board-card">
+      <div id="complete-banner" class="complete-banner">
+        <span id="complete-text">Level completed!</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="share-btn" onclick="copyShareSummary()">📋 Share Result</button>
+          <button id="next-level-btn" class="primary" onclick="goNextLevel()">Next Level →</button>
+        </div>
+      </div>
+
+      <div class="active-clue-bar">
+        <div class="clue-top-row">
+          <span id="active-clue-tag" class="clue-tag">1 ACROSS</span>
+          <span id="active-pattern" class="pattern-pill">_ _ _ _ _</span>
+        </div>
+        <div id="active-clue-text" class="clue-text">Select a square to begin.</div>
+        <div id="hint-drawer" class="hint-drawer"></div>
+      </div>
+
+      <div class="grid-scroll">
+        <div id="grid" class="grid" role="grid" aria-label="Crossword Grid"></div>
+      </div>
+
+      <div class="status-strip">
+        <div>Letters: <strong id="progress-text">0 / 0</strong></div>
+        <div>Words: <strong id="words-text">0 / 0</strong></div>
+        <div>Combo: <strong id="combo-text">x1 (0)</strong></div>
+        <div class="zoom-controls">
+          <button onclick="adjustZoom(-4)" title="Zoom out">🔍-</button>
+          <button onclick="adjustZoom(4)" title="Zoom in">🔍+</button>
+        </div>
+        <div>Time: <strong id="timer-text">00:00</strong></div>
+      </div>
+
+      <div id="onscreen-kb" class="onscreen-kb" aria-label="On-Screen Keyboard"></div>
+    </section>
+
+    <!-- Clues Sidebar -->
+    <aside class="clues-panel">
+      <div class="clues-header">
+        <span class="clues-heading">CLUES</span>
+        <button id="btn-filter" onclick="toggleFilter()">Show: All</button>
+      </div>
+      <input
+        id="clue-search"
+        type="search"
+        placeholder="Search clues or numbers..."
+        aria-label="Search clues"
+        oninput="renderPuzzle()"
+      />
+      <div>
+        <div id="across-title" class="clue-section-title">Across</div>
+        <div id="across-list" class="clue-list"></div>
+      </div>
+      <div>
+        <div id="down-title" class="clue-section-title">Down</div>
+        <div id="down-list" class="clue-list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <nav class="game-bottom-nav" aria-label="Game navigation"><a href="index.html">🏠<small>Home</small></a><a href="play.html">🎮<small>Play</small></a><a href="ai.html">🧩<small>Discover</small></a><a href="roster.html">🧑‍🚀<small>Heroes</small></a><a href="profile.html">👤<small>Profile</small></a></nav>
+  <script src="app.js"></script><script src="premium.js"></script>
+  <script>
+    initPuzzlePage();
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="phaseBC.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+[functions.submit-puzzle]
+verify_jwt = true

@@ -1,0 +1,199 @@
+/* Crossword Go! — Premium UI layer. Loads after app.js. Does not change game rules. */
+(function () {
+  const I = {
+    home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
+    quests: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11l2 2 4-4M9 17h6"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg>',
+    heroes: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg>',
+    profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2.4 3.1-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg>',
+    back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>',
+    swap: '<svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    flag: '<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>',
+    coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc83d"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#d99a00" stroke-width="1.6"/><path d="M12 7.5v9M9.7 10c.4-1 1.4-1.4 2.3-1.4 1.3 0 2.3.6 2.3 1.6 0 2.2-4.8 1.1-4.8 3.4 0 1 1 1.7 2.4 1.7 1 0 2-.4 2.5-1.4" fill="none" stroke="#b07700" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    flame: '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 017 12.5c0-2 1-3 2-4 .3 1.4 1 2 1.8 2.2C10.5 8 11 5 12 2z" fill="#ff7a2f"/><path d="M12 22a3.5 3.5 0 01-3.5-3.5c0-2 1.8-2.8 3.5-5 1.7 2.200 3.5 3 3.5 5A3.5 3.5 0 0112 22z" fill="#ffd24a"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path class="s" d="M12 2.5l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17.5l-6 3.4 1.3-6.7-5-4.7 6.8-.8z" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>'
+  };
+  const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const $ = (s, r) => (r || document).querySelector(s);
+  const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+  function toast(msg) { const t = el(`<div class="toast">${msg}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
+
+  /* ---------- head: fonts, manifest, icon, description ---------- */
+  (function head() {
+    const h = document.head;
+    const add = (tag, attrs) => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); h.appendChild(e); };
+    add('link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' });
+    add('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap' });
+    add('link', { rel: 'manifest', href: 'manifest.webmanifest' });
+    document.querySelectorAll('link[rel="icon"]').forEach(n => n.remove());
+    add('link', { rel: 'icon', type: 'image/svg+xml', href: 'icon.svg' });
+    add('link', { rel: 'apple-touch-icon', href: 'icon.svg' });
+    if (!$('meta[name="description"]')) add('meta', { name: 'description', content: 'Crossword Go! — a playful daily crossword game with quests, ranks and a companion character.' });
+    add('meta', { property: 'og:title', content: 'Crossword Go!' });
+    add('meta', { property: 'og:description', content: 'Daily crosswords, quests, ranks and a companion that cheers you on.' });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  })();
+
+  /* ---------- unified bottom nav ---------- */
+  (function nav() {
+    document.querySelectorAll('.bottom-game-nav,.game-bottom-nav').forEach(n => n.remove());
+    const items = [
+      ['index.html', 'Home', I.home, ['index.html', '']],
+      ['daily.html', 'Quests', I.quests, ['daily.html']],
+      ['play.html', 'Play', I.play, ['play.html']],
+      ['roster.html', 'Heroes', I.heroes, ['roster.html']],
+      ['profile.html', 'Profile', I.profile, ['profile.html', 'settings.html']]
+    ];
+    const n = document.createElement('nav'); n.className = 'pnav'; n.setAttribute('aria-label', 'Main');
+    n.innerHTML = items.map(([href, label, icon, on]) => {
+      const isPlay = href === 'play.html';
+      const cls = (isPlay ? 'play ' : '') + (on.includes(page) ? 'on' : '');
+      return `<a href="${href}" class="${cls.trim()}" ${on.includes(page) ? 'aria-current="page"' : ''}>${isPlay ? `<span class="fab">${icon}</span>` : icon}<span class="lbl">${label}</span></a>`;
+    }).join('');
+    document.body.appendChild(n);
+  })();
+
+  /* ---------- home chips ---------- */
+  function updateChips() {
+    try {
+      const c = $('#chip-coins'), s = $('#chip-streak');
+      if (c) c.textContent = store.coins;
+      if (s) s.textContent = store.streak;
+    } catch (e) {}
+  }
+  if ($('.home-main')) {
+    const chips = el(`<div class="chips"><span class="chip">${I.coin}<b id="chip-coins">0</b></span><span class="chip">${I.flame}<b id="chip-streak">0</b><span style="font-weight:800;font-size:.75rem;color:var(--p-ink-soft)">day streak</span></span></div>`);
+    $('.home-main').prepend(chips);
+    document.querySelectorAll('.home-start,.home-daily').forEach(a => a.classList.add('press'));
+  }
+  const _sync = window.syncHeaderUI;
+  if (typeof _sync === 'function') {
+    window.syncHeaderUI = syncHeaderUI = function () {
+      _sync.apply(this, arguments); updateChips();
+      const sb = $('#sound-btn'); if (sb) sb.innerHTML = (store.soundOn ? I.soundOn : I.soundOff);
+    };
+    try { window.syncHeaderUI(); } catch (e) {}
+  }
+
+  /* ---------- play page ---------- */
+  if ($('.game-hud')) {
+    const hud = $('.game-hud');
+    const select = $('#level-select');
+    const call = (fn) => () => { if (typeof window[fn] === 'function') window[fn](); };
+    const mk = (cls, icon, label, fn) => { const b = document.createElement('button'); b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.innerHTML = icon; b.addEventListener('click', call(fn)); return b; };
+    const dirLabel = $('#dir-label');
+    hud.innerHTML = '';
+    const back = document.createElement('a'); back.href = 'index.html'; back.className = 'hud-home'; back.setAttribute('aria-label', 'Home'); back.innerHTML = I.back;
+    hud.appendChild(back);
+    hud.appendChild(select);
+    const timer = el('<div class="hud-timer"><small>TIME</small><b id="hud-time">00:00</b></div>'); timer.classList.add('hud-timer');
+    hud.appendChild(timer);
+    const snd = document.createElement('button'); snd.id = 'sound-btn'; snd.setAttribute('aria-label', 'Sound'); snd.innerHTML = I.soundOn; snd.addEventListener('click', call('toggleSound')); hud.appendChild(snd);
+    const dir = mk('', I.swap, 'Switch direction', 'toggleDir');
+    if (dirLabel) { dirLabel.style.display = 'none'; dir.appendChild(dirLabel); }
+    hud.appendChild(dir);
+    hud.appendChild(mk('hud-hint', I.bulb, 'Hint', 'showWordHint'));
+    const more = document.createElement('button'); more.setAttribute('aria-label', 'More'); more.innerHTML = I.more; hud.appendChild(more);
+    const menu = document.createElement('div'); menu.className = 'hud-menu';
+    const mi = (icon, label, fn, confirmMsg) => { const b = document.createElement('button'); b.innerHTML = icon + '<span>' + label + '</span>'; b.addEventListener('click', () => { menu.classList.remove('open'); if (confirmMsg && !confirm(confirmMsg)) return; call(fn)(); }); return b; };
+    menu.append(mi(I.sparkle, 'Reveal letter', 'revealLetter'), mi(I.check, 'Check word', 'checkWord'), mi(I.flag, 'Finish puzzle', 'checkAll', 'Check the whole puzzle now?'), mi(I.trash, 'Clear grid', 'clearGrid', 'Clear every letter?'));
+    hud.appendChild(menu);
+    more.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('open'); });
+    document.addEventListener('click', () => menu.classList.remove('open'));
+    document.querySelectorAll('.hud-menu button svg, .hud-menu button span').forEach(n => { n.style.fontSize = '.9rem'; });
+    // timer mirror
+    setInterval(() => { const t = $('#timer-text'), h = $('#hud-time'); if (t && h) h.textContent = t.textContent; }, 400);
+    try { window.syncHeaderUI(); } catch (e) {}
+
+    // fit the grid to the screen width
+    function fitGrid() {
+      const g = $('#grid'); if (!g || !g.children.length) return;
+      const n = Math.round(Math.sqrt(g.children.length));
+      const card = $('.board-card'); if (!card) return;
+      const w = card.clientWidth - 16 - 8;
+      const size = Math.max(18, Math.min(46, Math.floor((w - (n - 1)) / n)));
+      document.documentElement.style.setProperty('--cell-size', size + 'px');
+      document.documentElement.style.setProperty('--cell-font', Math.round(size * 0.52) + 'px');
+    }
+    const st = document.createElement('style');
+    st.textContent = '.cell{font-size:var(--cell-font,18px)!important}.cell-num{font-size:calc(var(--cell-size)*.27)!important}';
+    document.head.appendChild(st);
+    const _render = window.renderPuzzle;
+    if (typeof _render === 'function') {
+      window.renderPuzzle = renderPuzzle = function () { const r = _render.apply(this, arguments); fitGrid(); return r; };
+      try { fitGrid(); } catch (e) {}
+    }
+    window.addEventListener('resize', fitGrid);
+    setTimeout(fitGrid, 150);
+
+    /* ---------- completion celebration ---------- */
+    let shownFor = null;
+    const _complete = window.checkLevelCompletionUI;
+    if (typeof _complete === 'function') {
+      window.checkLevelCompletionUI = checkLevelCompletionUI = function () {
+        let lvl, was;
+        try { lvl = getActiveLevel(); was = store.claimedBonuses.includes(lvl.id); } catch (e) {}
+        const r = _complete.apply(this, arguments);
+        try {
+          const now = store.claimedBonuses.includes(lvl.id);
+          if (!was && now && shownFor !== lvl.id) { shownFor = lvl.id; setTimeout(() => showResult(lvl), 450); }
+        } catch (e) {}
+        return r;
+      };
+    }
+    function fmt(s) { s = Math.max(0, s | 0); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+    function showResult(lvl) {
+      const secs = (ensureLevelState(lvl).seconds) || 0;
+      const words = lvl.words.length;
+      const stars = secs <= words * 20 ? 3 : secs <= words * 45 ? 2 : 1;
+      const m = el(`<div class="rmodal" role="dialog" aria-modal="true" aria-label="Puzzle complete">
+        <div class="rcard">
+          <h2>Puzzle Complete!</h2><p>${lvl.title}</p>
+          <div class="stars">${[1, 2, 3].map(i => I.star.replace('class="s"', 'class="s' + (i <= stars ? ' on' : '') + '"')).join('')}</div>
+          <div class="rstats">
+            <div class="rstat"><small>TIME</small><b>${fmt(secs)}</b></div>
+            <div class="rstat"><small>WORDS</small><b>${words}</b></div>
+            <div class="rstat"><small>COINS</small><b>+${lvl.bonusCoins}</b></div>
+            <div class="rstat"><small>XP · RP</small><b>+50 · +10</b></div>
+          </div>
+          <div class="rbtns">
+            <button class="rbtn go" id="r-next">Next Level</button>
+            <button class="rbtn share" id="r-share">Share Result</button>
+            <button class="rbtn ghost" id="r-close">Keep viewing</button>
+          </div></div></div>`);
+      document.body.appendChild(m);
+      $('#r-next', m).onclick = () => { m.remove(); if (typeof goNextLevel === 'function') goNextLevel(); };
+      $('#r-share', m).onclick = () => { try { copyShareSummary(); toast('Result copied!'); } catch (e) { toast('Could not copy'); } };
+      $('#r-close', m).onclick = () => m.remove();
+      confetti();
+    }
+    function confetti() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cols = ['#ffc83d', '#4d7cff', '#2fd36f', '#ff5a5f', '#b36bff', '#ff9a3d'];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement('i'); c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+        c.style.animationDuration = 1.8 + Math.random() * 1.8 + 's'; c.style.animationDelay = Math.random() * .6 + 's';
+        c.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+        document.body.appendChild(c); setTimeout(() => c.remove(), 4800);
+      }
+    }
+    const _kb = window.renderOnScreenKeyboard;
+    if (typeof _kb === 'function') {
+      window.renderOnScreenKeyboard = renderOnScreenKeyboard = function () {
+        const r = _kb.apply(this, arguments);
+        document.querySelectorAll('#onscreen-kb .kb-key').forEach(k => { if (k.textContent.trim() === '\u232b') k.classList.add('kb-del'); });
+        return r;
+      };
+      try { window.renderOnScreenKeyboard(); } catch (e) {}
+    }
+    window.__cwShowResult = showResult; // for testing
+  }
+})();

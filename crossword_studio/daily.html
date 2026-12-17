@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Crossword Go! — Daily Challenge</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css" /><link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="phaseBC.css">
+</head>
+<body class="page-quests theme-sky">
+<main class="single-page-content">
+        <!-- Daily Challenge Card -->
+    <section class="panel-card">
+      <div class="panel-head">
+        <h2>Daily Challenge</h2>
+        <span id="daily-date-badge" class="pill-badge">Today</span>
+      </div>
+      <p class="muted-copy">
+        Complete one focused crossword each day, build your streak and earn a <strong>+120 coin</strong> reward.
+      </p>
+
+      <div class="daily-metrics">
+        <div class="stat-box"><span>Current Streak</span><strong id="daily-streak-val">0 days</strong></div>
+        <div class="stat-box"><span>Daily Reward</span><strong>+120 🪙</strong></div>
+        <div class="stat-box"><span>Daily Status</span><strong id="daily-status-val">Available</strong></div>
+      </div>
+
+      <div class="btn-row"><button class="primary" onclick="launchDailyPuzzle()">▶ Play Daily Puzzle</button></div>
+
+    </section>
+    <section class="rank-season-card">
+      <div class="rank-season-top"><div><span class="eyebrow">SEASON LADDER</span><h2 id="rank-tier-name">🥉 Bronze League</h2></div><strong id="rank-points-value">0 RP</strong></div>
+      <div class="rank-progress quest-rank-progress"><span id="rank-progress-fill"></span></div>
+      <p id="rank-progress-label">0 / 100 RP · Next: Silver</p>
+      <small>Earn rank points by completing puzzles and daily quests. Rank is saved on this device.</small>
+    </section>
+    <section class="daily-quest-section">
+      <div class="quest-section-heading"><div><span class="eyebrow">RESET EVERY DAY</span><h2>Daily Missions</h2></div><span class="quest-refresh">🌟 3 quests</span></div>
+      <div id="daily-quest-list" class="daily-quest-list"></div>
+      <p id="rank-feedback" class="feedback-note" aria-live="polite"></p>
+    </section>
+  </main>
+  <nav class="game-bottom-nav" aria-label="Game navigation"><a href="index.html">🏠<small>Home</small></a><a href="play.html">🎮<small>Play</small></a><a href="ai.html">🧩<small>Discover</small></a><a href="roster.html">🧑‍🚀<small>Heroes</small></a><a href="profile.html">👤<small>Profile</small></a></nav>
+  <script src="app.js"></script><script src="premium.js"></script>
+  <script>initDailyAndBuilderPage();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="phaseBC.js"></script>
+</body>
+</html>

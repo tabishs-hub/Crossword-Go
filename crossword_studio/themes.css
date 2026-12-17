@@ -1,0 +1,133 @@
+/* ===== THEMES: one token set per theme. Everything else reads these. ===== */
+body.theme-sky{
+  --tk-bg:linear-gradient(160deg,#7da6ec 0%,#5f8be0 60%,#8db3f0 100%);--tk-card:#ffffff;--tk-card2:#f1f5ff;--tk-glass:rgba(255,255,255,.93);
+  --tk-ink:#18345d;--tk-soft:#566c8f;--tk-acc:#2f6bff;--tk-accd:#1d47c9;--tk-onacc:#ffffff;
+  --tk-btn:#eaf0ff;--tk-btnsh:#c9d6f7;--tk-border:#d3def7;--tk-grid:#1f2b57;
+  --tk-cell:#ffffff;--tk-celltxt:#18345d;--tk-hl:#d9e5ff;--tk-hlsh:#aabeee;--tk-hero:#ffffff;--tk-herosh:#17306b;
+  --p-ink:#18345d;--p-ink-soft:#566c8f;--p-blue:#2f6bff;--p-blue-d:#1d47c9;
+  --bg:#f1f5ff;--surface:#ffffff;--surface-2:#f1f5ff;--border:#d3def7;--text:#18345d;--muted:#566c8f;--accent:#2f6bff;--accent-soft:#eaf0ff;
+  color-scheme:light;
+}
+body.theme-lavender{
+  --tk-bg:linear-gradient(160deg,#cbbaf3 0%,#a58de0 100%);--tk-card:#ffffff;--tk-card2:#f5f0ff;--tk-glass:rgba(255,255,255,.93);
+  --tk-ink:#38265f;--tk-soft:#6a5a8f;--tk-acc:#7a4ee0;--tk-accd:#5a32b4;--tk-onacc:#ffffff;
+  --tk-btn:#eee8ff;--tk-btnsh:#d2c5f2;--tk-border:#dacdf6;--tk-grid:#3b2a6b;
+  --tk-cell:#ffffff;--tk-celltxt:#38265f;--tk-hl:#e2d7ff;--tk-hlsh:#c3b0ef;--tk-hero:#ffffff;--tk-herosh:#3a2370;
+  --p-ink:#38265f;--p-ink-soft:#6a5a8f;--p-blue:#7a4ee0;--p-blue-d:#5a32b4;
+  --bg:#f5f0ff;--surface:#ffffff;--surface-2:#f5f0ff;--border:#dacdf6;--text:#38265f;--muted:#6a5a8f;--accent:#7a4ee0;--accent-soft:#eee8ff;
+  color-scheme:light;
+}
+body.theme-mint{
+  --tk-bg:linear-gradient(160deg,#a9e3c6 0%,#6cc79a 100%);--tk-card:#ffffff;--tk-card2:#effaf4;--tk-glass:rgba(255,255,255,.93);
+  --tk-ink:#14442f;--tk-soft:#4a7664;--tk-acc:#0f9467;--tk-accd:#0a6b4a;--tk-onacc:#ffffff;
+  --tk-btn:#e1f6ec;--tk-btnsh:#b4ddc7;--tk-border:#c4e6d3;--tk-grid:#1b4a39;
+  --tk-cell:#ffffff;--tk-celltxt:#14442f;--tk-hl:#cdeedd;--tk-hlsh:#9dd5b9;--tk-hero:#ffffff;--tk-herosh:#0d4a33;
+  --p-ink:#14442f;--p-ink-soft:#4a7664;--p-blue:#0f9467;--p-blue-d:#0a6b4a;
+  --bg:#effaf4;--surface:#ffffff;--surface-2:#effaf4;--border:#c4e6d3;--text:#14442f;--muted:#4a7664;--accent:#0f9467;--accent-soft:#e1f6ec;
+  color-scheme:light;
+}
+body.theme-peach{
+  --tk-bg:linear-gradient(160deg,#ffc9aa 0%,#ec9468 100%);--tk-card:#ffffff;--tk-card2:#fff4ee;--tk-glass:rgba(255,255,255,.93);
+  --tk-ink:#5a301c;--tk-soft:#86583f;--tk-acc:#e0612a;--tk-accd:#aa4617;--tk-onacc:#ffffff;
+  --tk-btn:#ffeade;--tk-btnsh:#f0c6af;--tk-border:#f4d3c1;--tk-grid:#5a3523;
+  --tk-cell:#ffffff;--tk-celltxt:#5a301c;--tk-hl:#ffdcc7;--tk-hlsh:#efb99b;--tk-hero:#ffffff;--tk-herosh:#6b2d10;
+  --p-ink:#5a301c;--p-ink-soft:#86583f;--p-blue:#e0612a;--p-blue-d:#aa4617;
+  --bg:#fff4ee;--surface:#ffffff;--surface-2:#fff4ee;--border:#f4d3c1;--text:#5a301c;--muted:#86583f;--accent:#e0612a;--accent-soft:#ffeade;
+  color-scheme:light;
+}
+body.theme-ocean{
+  --tk-bg:linear-gradient(160deg,#8bd4e7 0%,#46a6c6 100%);--tk-card:#ffffff;--tk-card2:#eef9fc;--tk-glass:rgba(255,255,255,.93);
+  --tk-ink:#113f52;--tk-soft:#46717f;--tk-acc:#127f9f;--tk-accd:#0b6179;--tk-onacc:#ffffff;
+  --tk-btn:#def3f8;--tk-btnsh:#aedae6;--tk-border:#c3e4ed;--tk-grid:#164b5e;
+  --tk-cell:#ffffff;--tk-celltxt:#113f52;--tk-hl:#c8eaf2;--tk-hlsh:#95cddc;--tk-hero:#ffffff;--tk-herosh:#0a3a4d;
+  --p-ink:#113f52;--p-ink-soft:#46717f;--p-blue:#127f9f;--p-blue-d:#0b6179;
+  --bg:#eef9fc;--surface:#ffffff;--surface-2:#eef9fc;--border:#c3e4ed;--text:#113f52;--muted:#46717f;--accent:#127f9f;--accent-soft:#def3f8;
+  color-scheme:light;
+}
+body.theme-midnight{
+  --tk-bg:linear-gradient(160deg,#0b1020 0%,#17214a 100%);--tk-card:#18224a;--tk-card2:#212d5c;--tk-glass:rgba(24,34,74,.94);
+  --tk-ink:#eef2ff;--tk-soft:#a9b6dc;--tk-acc:#7ea2ff;--tk-accd:#a9c1ff;--tk-onacc:#0b1020;
+  --tk-btn:#2a3768;--tk-btnsh:#10173a;--tk-border:#33417a;--tk-grid:#070b1a;
+  --tk-cell:#2c3a72;--tk-celltxt:#f3f6ff;--tk-hl:#42539a;--tk-hlsh:#1f2a5c;--tk-hero:#ffffff;--tk-herosh:#000000;
+  --p-ink:#eef2ff;--p-ink-soft:#a9b6dc;--p-blue:#7ea2ff;--p-blue-d:#a9c1ff;
+  --bg:#212d5c;--surface:#18224a;--surface-2:#212d5c;--border:#33417a;--text:#eef2ff;--muted:#a9b6dc;--accent:#7ea2ff;--accent-soft:#2a3768;
+  color-scheme:dark;
+}
+
+/* The page background ALWAYS follows the chosen theme (beats every page-specific rule) */
+html{background:#0b1020}
+body[class*="theme-"]{background:var(--tk-bg) fixed!important;color:var(--tk-ink)!important;min-height:100vh}
+
+/* Every surface follows the theme */
+body[class*="theme-"] :is(.panel-card,.subpage-hero,.board-card,.clues-panel,.home-player,.home-daily,.discovery-card,.char-card,.character-card,.quest-card,.quest-row,.stat-card,.metric,.daily-metrics>*,.profile-card,.achievement,.achievement-card,.rank-panel,.season-card,.inventory-card,.theme-picker button,.roster-card,.hero-card,.stat-tile,.filter-chip,.pill-btn){
+  background:var(--tk-card)!important;color:var(--tk-ink)!important;border-color:var(--tk-border)!important}
+body[class*="theme-"] :is(.panel-card,.subpage-hero,.board-card,.clues-panel,.home-daily,.discovery-card,.char-card,.character-card,.quest-card,.quest-row,.stat-card,.metric,.daily-metrics>*,.profile-card,.achievement,.achievement-card,.rank-panel,.season-card,.inventory-card,.roster-card,.hero-card,.stat-tile) :is(h1,h2,h3,h4,strong,b,label,legend,dt,.clue-text){color:var(--tk-ink)!important}
+body[class*="theme-"] :is(.panel-card,.subpage-hero,.board-card,.clues-panel,.home-daily,.discovery-card,.char-card,.character-card,.quest-card,.quest-row,.stat-card,.metric,.daily-metrics>*,.profile-card,.achievement,.achievement-card,.rank-panel,.season-card,.inventory-card,.roster-card,.hero-card,.stat-tile) :is(p,small,.muted-copy,.small-note,dd,.perk-sub){color:var(--tk-soft)!important}
+body[class*="theme-"] :is(.pill-badge,.date-pill,.badge){background:var(--tk-btn)!important;color:var(--tk-accd)!important}
+body[class*="theme-"] a:not(.btn-link):not(.pnav a):not([class*="home-"]):not(.hud-home){color:var(--tk-accd)}
+body[class*="theme-"] .topbar,body[class*="theme-"] .topbar .brand{color:var(--tk-hero)!important;text-shadow:0 2px 0 var(--tk-herosh)}
+body.theme-midnight .topbar,body.theme-midnight .topbar .brand{text-shadow:none}
+
+/* Home header + buttons that sit directly on the background */
+body[class*="theme-"] .home-brand{color:var(--tk-hero)!important;text-shadow:0 3px 0 var(--tk-herosh)!important}
+body[class*="theme-"] .home-brand strong{color:#ffc83d!important;text-shadow:0 4px 0 #8a5a00!important}
+body[class*="theme-"] .round-icon{background:var(--tk-glass)!important;color:var(--tk-ink)!important;box-shadow:0 4px 12px rgba(0,0,0,.2)!important}
+body[class*="theme-"] .home-discover{background:var(--tk-glass)!important;color:var(--tk-ink)!important;box-shadow:0 4px 12px rgba(0,0,0,.15)!important}
+body[class*="theme-"] .home-player-info strong{color:var(--tk-ink)!important}
+body[class*="theme-"] .home-player-info span,body[class*="theme-"] .home-daily small{color:var(--tk-soft)!important}
+body[class*="theme-"] .profile-mini-link{color:var(--tk-accd)!important}
+body[class*="theme-"] .home-daily b{color:var(--tk-accd)!important}
+body[class*="theme-"] .chip{background:var(--tk-glass)!important;color:var(--tk-ink)!important}
+body[class*="theme-"] .chip span{color:var(--tk-soft)!important}
+
+/* Text on the theme background itself (not inside a card) */
+body[class*="theme-"] .single-page-content>h1,body[class*="theme-"] .page-title{color:var(--tk-hero)!important}
+
+/* Inputs */
+body[class*="theme-"] :is(input[type=text],input[type=search],.text-input,select,textarea){background:var(--tk-card2)!important;color:var(--tk-ink)!important;border-color:var(--tk-border)!important}
+body[class*="theme-"] option{background:var(--tk-card);color:var(--tk-ink)}
+
+/* Selected theme swatch is obvious */
+.theme-picker button{transition:transform .12s,box-shadow .12s}
+.theme-picker button.selected{box-shadow:0 0 0 3px var(--tk-acc),0 8px 18px rgba(0,0,0,.2)!important;transform:translateY(-2px)}
+.theme-picker button b{color:var(--tk-ink)!important}.theme-picker button small{color:var(--tk-soft)!important}
+
+/* ---- legibility fixes found by the contrast audit ---- */
+body.theme-sky,body.theme-lavender,body.theme-mint,body.theme-peach,body.theme-ocean{--tk-playlbl:#0b7a3a}
+body.theme-midnight{--tk-playlbl:#6ff0a6}
+.pnav a.play .lbl{color:var(--tk-playlbl)!important}
+.pnav a{color:var(--tk-soft)}
+.pnav a.on{color:var(--tk-accd)}
+
+/* logo sits on its own pill so it is readable on every theme */
+body[class*="theme-"] .home-brand{display:inline-block;background:var(--tk-glass);padding:8px 22px 6px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.2);color:var(--tk-ink)!important;text-shadow:none!important}
+body[class*="theme-"] .home-brand strong{color:var(--tk-accd)!important;text-shadow:none!important;display:block;margin-top:-2px}
+body[class*="theme-"] .home-topbar{align-items:center}
+
+/* companion, clue numbers, eyebrows */
+body[class*="theme-"] .speech-bubble strong,body[class*="theme-"] .eyebrow{color:var(--tk-accd)!important}
+body[class*="theme-"] .clue-num{color:var(--tk-accd)!important}
+body[class*="theme-"] .cell-num{color:var(--tk-soft)!important}
+body[class*="theme-"] .cell.active .cell-num{color:var(--tk-onacc)!important}
+body[class*="theme-"] .cell.ok .cell-num,body[class*="theme-"] .cell.err .cell-num{color:#333!important}
+/* clue list rows follow the theme too */
+body[class*="theme-"] .clue-item{color:var(--tk-ink)}
+body[class*="theme-"] .clue-item.active,body[class*="theme-"] .clue-item.current{background:var(--tk-hl)!important}
+
+/* remaining panels that kept hard-coded light colors */
+body[class*="theme-"] :is(.rank-season-card,.daily-quest-section,.filter-btn,.quest-refresh){background:var(--tk-card)!important;color:var(--tk-ink)!important;border-color:var(--tk-border)!important}
+body[class*="theme-"] .quest-task{background:var(--tk-card2)!important;color:var(--tk-ink)!important;border-color:var(--tk-border)!important}
+body[class*="theme-"] :is(.rank-season-card,.daily-quest-section,.quest-task) :is(h1,h2,h3,h4,strong,b,label){color:var(--tk-ink)!important}
+body[class*="theme-"] :is(.rank-season-card,.daily-quest-section,.quest-task) :is(p,small,span:not(.eyebrow):not(.pill-badge)){color:var(--tk-soft)!important}
+body[class*="theme-"] .filter-btn:is(.active,.selected,[aria-pressed=true],.on){background:var(--tk-acc)!important;color:var(--tk-onacc)!important}
+body[class*="theme-"] .rank-season-card .rank-progress,body[class*="theme-"] .rank-season-card .rank-bar{background:var(--tk-btn)!important}
+
+/* keyboard delete key + highlight clarity */
+body[class*="theme-"] .kb-key.kb-del{background:var(--tk-del)!important;color:var(--tk-celltxt)!important}
+body.theme-sky,body.theme-lavender,body.theme-mint,body.theme-peach,body.theme-ocean{--tk-del:#ffe0e0}
+body.theme-midnight{--tk-del:#5a2c45;--tk-hl:#4a5eb0;--tk-hlsh:#1f2a5c}
+
+/* theme preview swatches had collapsed to zero width */
+.theme-picker .swatch{width:100%;min-width:64px;height:44px;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.theme-picker button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px}
+.theme-picker button b,.theme-picker button small{text-align:center}

@@ -1,0 +1,18 @@
+/* Additive Phase B/C components. Does not restyle existing game UI. */
+.cg-addon-panel{margin-top:18px}
+.cg-reward-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--border-color,#e5e7eb)}
+.cg-reward-row:first-of-type{border-top:0}
+.cg-reward-row small{display:block;color:var(--muted,#64748b);margin-top:4px}
+.cg-inline-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.cg-secondary{border:1px solid var(--border-color,#cbd5e1);background:transparent;border-radius:12px;padding:11px 16px;cursor:pointer}
+.cg-bond-track{height:11px;border-radius:20px;background:var(--surface-soft,#e2e8f0);overflow:hidden}
+.cg-bond-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65c7ef,#8b78ed);border-radius:20px;transition:width .5s ease}
+.cg-bond-meta{display:flex;justify-content:space-between;margin-top:9px;font-size:.9rem}
+.cg-modal-backdrop{position:fixed;inset:0;z-index:10000;background:#10182799;display:grid;place-items:center;padding:20px}
+.cg-modal{width:min(440px,100%);background:var(--card-bg,#fff);color:var(--text,#172033);border-radius:22px;padding:26px;box-shadow:0 24px 80px #0003}
+.cg-kicker{font-size:.75rem;letter-spacing:.12em;color:var(--muted,#64748b);font-weight:800}
+.cg-modal h2{margin:12px 0 8px}.cg-modal p{line-height:1.6;color:var(--muted,#64748b)}
+.cg-modal-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.cg-modal button:focus-visible,.cg-addon-panel button:focus-visible,.cg-addon-panel input:focus-visible{outline:3px solid #3789ff;outline-offset:3px}
+@media(max-width:480px){.cg-reward-row{align-items:flex-start}.cg-inline-actions>*{flex:1}.cg-modal{padding:21px}}
+@media(prefers-reduced-motion:reduce){.cg-bond-track span{transition:none}}
