@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#6594e5"><title>Crossword Go! — Home</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="premium.css"><link rel="stylesheet" href="themes.css">  <link rel="stylesheet" href="phaseBC.css">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#6594e5"><title>Crossword Go! — Home</title><link rel="stylesheet" href="styles.css?v=20261217-visual-refresh"><link rel="stylesheet" href="premium.css?v=20261217-visual-refresh"><link rel="stylesheet" href="themes.css">  <link rel="stylesheet" href="phaseBC.css">
 </head>
 <body class="theme-sky home-screen">
 <header class="home-topbar"><a class="round-icon" href="login.html" aria-label="Account sign in">👤</a><div class="home-brand">CROSSWORD<br><strong>GO!</strong></div><a class="round-icon" href="settings.html" aria-label="Settings">⚙</a></header>
@@ -12,7 +12,7 @@
   <div class="home-wallet"><span>🪙 <b id="coin-balance">100</b> coins</span><span>🔥 <b id="streak-count">0</b> day streak</span></div>
 </main>
 <nav class="bottom-game-nav" aria-label="Game navigation"><a class="selected" href="index.html"><span>🏠</span>HOME</a><a href="play.html"><span>▶️</span>PLAY</a><a href="daily.html"><span>📋</span>QUESTS</a><a href="profile.html"><span>👤</span>PROFILE</a></nav>
-<script src="app.js"></script><script src="premium.js"></script><script>syncHeaderUI();document.getElementById('home-player').textContent=store.playerName;document.getElementById('home-avatar').textContent=store.playerAvatar;document.getElementById('home-level').textContent=`Level ${getPlayerLevel()} · ${store.xp} XP`;document.getElementById('coin-balance').textContent=store.coins;document.getElementById('streak-count').textContent=store.streak;const completed=Number(store.playerStats?.puzzlesCompleted||0);renderRankPanel();</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script><script src="premium.js"></script><script>syncHeaderUI();document.getElementById('home-player').textContent=store.playerName;const homeAvatar=document.getElementById('home-avatar');if(store.playerPhoto){homeAvatar.replaceChildren();const photo=document.createElement('img');photo.src=store.playerPhoto;photo.alt='Your profile picture';homeAvatar.appendChild(photo);}else{homeAvatar.textContent=store.playerAvatar;}document.getElementById('home-level').textContent=`Level ${getPlayerLevel()} · ${store.xp} XP`;document.getElementById('coin-balance').textContent=store.coins;document.getElementById('streak-count').textContent=store.streak;const completed=Number(store.playerStats?.puzzlesCompleted||0);renderRankPanel();</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="phaseBC.js"></script>
 </body></html>
