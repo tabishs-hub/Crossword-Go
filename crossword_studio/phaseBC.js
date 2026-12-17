@@ -114,7 +114,7 @@
     $("cg-guest").onclick=()=>{feedback.textContent="Guest mode is active. Progress stays on this device.";};
     $("cg-signup").onclick=async()=>{
       if(!email()||password().length<8){feedback.textContent="Enter a valid email and a password with at least 8 characters.";return;}
-      const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/account.html"}});
       feedback.textContent=error?error.message:(data.session?"Account created.":"Account created. Check your inbox and confirm your email before signing in.");
       showAuth(feedback.textContent);
     };
@@ -126,21 +126,21 @@
     };
     $("cg-resend").onclick=async()=>{
       if(!email()){feedback.textContent="Enter the email address you registered with.";return;}
-      const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
       feedback.textContent=error?error.message:"If the account needs confirmation, a new email has been sent. Check spam too.";
     };
     $("cg-reset").onclick=async()=>{
       if(!email()){feedback.textContent="Enter your account email first.";return;}
-      const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/profile.html"});
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/account.html"});
       feedback.textContent=error?error.message:"If an account exists for that address, a password-reset email has been sent.";
     };
     $("cg-magic-link").onclick=async()=>{
       if(!email()){feedback.textContent="Enter your email address.";return;}
-      const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
       feedback.textContent=error?error.message:"If the address is eligible, a sign-in link has been sent.";
     };
     $("cg-google").onclick=async()=>{
-      const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/profile.html"}});
+      const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/account.html"}});
       if(error)feedback.textContent=error.message;
     };
     $("cg-signout").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();feedback.textContent=error?error.message:"Signed out.";showAuth();};
@@ -153,8 +153,8 @@
     if(pErr) { console.warn(pErr); return; }
     // Client may only read its own progress. Reward writes are exclusively server-side.
     const {data:cloud}=await supabaseClient.from("progress").select("*").eq("user_id",user.id).maybeSingle();
-    if (!cloud) $("cg-auth-feedback").textContent="Account linked. Your cloud progress row is initializing; local progress is preserved.";
-    else $("cg-auth-feedback").textContent="Cloud profile linked. Server-authoritative rewards will sync after Edge Functions are deployed.";
+    const feedback = $("cg-auth-feedback");
+    if (feedback) feedback.textContent = !cloud ? "Account linked. Your cloud progress row is initializing; local progress is preserved." : "Cloud profile linked. Verified rewards are managed by the server.";
   }
   function addEvent(name, properties={}) {
     if (!supabaseClient) return;
@@ -251,7 +251,8 @@
     if(path==="index.html" || path==="") onboarding();
     if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
-    if(path==="profile.html") { companionPanel(); authPanel(); }
+    if(path==="profile.html") companionPanel();
+    if(path==="profile.html" || path==="account.html") authPanel();
     bindCompletion();
     addEvent("install_or_visit",{page:path||"home"});
   }
