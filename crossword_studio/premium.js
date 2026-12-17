@@ -135,7 +135,7 @@
     if (dirLabel) { dirLabel.style.display = 'none'; dir.appendChild(dirLabel); }
     hud.appendChild(dir);
     hud.appendChild(mk('hud-hint', I.bulb, 'Hint', 'showWordHint'));
-    const more = document.createElement('button'); more.setAttribute('aria-label', 'Options'); more.title = 'Options'; more.innerHTML = I.more; hud.appendChild(more);
+    const more = document.createElement('button'); more.className = 'hud-options'; more.setAttribute('aria-label', 'Options'); more.title = 'Options'; more.innerHTML = I.more + '<span>Options</span>'; hud.appendChild(more);
     const menu = document.createElement('div'); menu.className = 'hud-menu';
     const mi = (icon, label, fn, confirmMsg) => { const b = document.createElement('button'); b.innerHTML = icon + '<span>' + label + '</span>'; b.addEventListener('click', () => { menu.classList.remove('open'); if (confirmMsg && !confirm(confirmMsg)) return; call(fn)(); }); return b; };
     menu.append(mi(I.sparkle, 'Reveal letter', 'revealLetter'), mi(I.check, 'Check word', 'checkWord'), mi(I.flag, 'Finish puzzle', 'checkAll', 'Check the whole puzzle now?'), mi(I.trash, 'Clear grid', 'clearGrid', 'Clear every letter?'));
