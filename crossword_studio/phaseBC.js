@@ -166,7 +166,10 @@
     });
     $("cg-google").onclick=()=>run(["cg-google"],async()=>{
       const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/account.html",queryParams:{access_type:"offline",prompt:"select_account"}}});
-      if(error) throw error;
+      if(error){
+        if(/missing OAuth secret|unsupported provider/i.test(error.message||"")) throw new Error("Google sign-in is not configured on the Supabase server yet. Add the Google OAuth Client ID and Client Secret in Supabase → Authentication → Sign In / Providers → Google, then retry.");
+        throw error;
+      }
       if(data?.url) location.assign(data.url);
     });
     $("cg-save-password").onclick=()=>run(["cg-save-password"],async()=>{
@@ -229,7 +232,7 @@
       status.textContent = "Loading verified rankings…";
       list.replaceChildren();
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) { status.textContent = "Sign in on your Profile page to view the global leaderboard."; return; }
+      if (!session) { status.textContent = "Sign in on the Account page to view the global leaderboard."; return; }
       const { data, error } = await supabaseClient.rpc("get_public_leaderboard", { p_limit: 50 });
       if (error) { status.textContent = "Leaderboard is temporarily unavailable. " + error.message; return; }
       if (!data?.length) { status.textContent = "No verified scores yet. Complete a published cloud puzzle to appear here."; return; }
