@@ -189,7 +189,7 @@
     });
   }
   async function syncCloud() {
-    const st=storeRef(); if (!supabaseClient || !st) return;
+    const st=storeRef(); if (!supabaseClient) return;
     const {data:{user}}=await supabaseClient.auth.getUser(); if(!user || !(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider==="google")) return;
     const profile={id:user.id,display_name:st.playerName||"Puzzle Explorer",avatar:st.playerAvatar||"🧩"};
     const {error:pErr}=await supabaseClient.from("profiles").upsert(profile);
