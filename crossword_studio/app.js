@@ -2008,6 +2008,51 @@ function playRandomDiscovery() {
   window.location.href = "play.html";
 }
 
+async function playAICrossword() {
+  const button = document.getElementById("ai-generate-button");
+  const status = document.getElementById("ai-generate-status");
+  const topic = document.getElementById("puzzle-topic")?.value || "all";
+  const difficulty = document.getElementById("puzzle-difficulty")?.value || "mixed";
+  const client = window.CrosswordGoCloud?.client;
+  if (!client) { if (status) status.textContent = "Cloud connection is unavailable. Try again after the page finishes loading."; return; }
+  if (button) { button.disabled = true; button.textContent = "Generating…"; }
+  if (status) status.textContent = "Checking your account and free-tier safety lock…";
+  try {
+    const { data: { session } } = await client.auth.getSession();
+    if (!session) throw new Error("Sign in with a verified account to generate an AI crossword.");
+    const { data, error } = await client.functions.invoke("generate-crossword", { body: { topic, difficulty } });
+    if (error) {
+      let detail = data?.error || error.message || "";
+      try { const payload = await error.context?.clone?.().json(); detail = payload?.error || detail; } catch (_) {}
+      throw new Error(detail);
+    }
+    if (!Array.isArray(data?.words) || data.words.length < 12) throw new Error("The AI returned an incomplete crossword. Try again.");
+    const pairs = data.words.map(item => [item.answer, item.clue]);
+    const id = `ai_${Date.now()}_${Math.floor(Math.random()*100000)}`;
+    const topicLabel = topic === "all" ? "Mixed Topics" : topic[0].toUpperCase()+topic.slice(1);
+    const level = autoBuildLevel(id, `AI • ${topicLabel} • ${difficulty}`, 100, pairs);
+    level.category = topic; level.difficulty = difficulty; level.isAI = true;
+    store.activeLevelId = level.id;
+    store.generatedCount = (store.generatedCount || 0) + 1;
+    saveStore(); ensureLevelState(level);
+    if (status) status.textContent = `AI crossword ready · ${data.words.length} generated entries · ${data.remainingToday} free generations left today.`;
+    window.location.href = "play.html";
+  } catch (error) {
+    const code = String(error?.message || error);
+    const messages = {
+      free_tier_not_confirmed: "AI generation is locked until the Gemini project is confirmed as Free Tier. This safety lock prevents accidental charges.",
+      verified_account_required: "Verify your email and sign in before generating an AI crossword.",
+      daily_ai_limit_reached: "You've used all 3 free AI crossword generations for today.",
+      free_quota_exhausted: "Gemini's free daily quota is exhausted. Try again tomorrow.",
+      ai_provider_unavailable: "Gemini is temporarily unavailable. Try again later.",
+      ai_output_failed_validation: "The generated clues failed validation. Please try again."
+    };
+    if (status) status.textContent = messages[code] || code.replaceAll("_"," ");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "✨ Generate AI crossword"; }
+  }
+}
+
 function initDailyAndBuilderPage() {
   syncHeaderUI();
   resetDailyQuestState();
