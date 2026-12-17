@@ -16,7 +16,7 @@
         <div>
           <p class="eyebrow">PLAYER PROFILE</p>
           <h1 id="profile-display-name">Puzzle Explorer</h1>
-          <span id="profile-level" class="pill-badge">Level 1</span>
+          <span id="profile-level" class="pill-badge">Level 1</span><p id="profile-display-bio" class="profile-bio">Add a short bio to introduce yourself.</p>
         </div>
       </div>
       <div class="xp-panel">
@@ -34,10 +34,10 @@
     </section>
     <div class="profile-layout">
       <section class="panel-card">
-        <div class="panel-head"><h2>Edit Player Identity</h2><span class="pill-badge">Local profile</span></div>
+        <div class="panel-head"><h2>Edit Player Identity</h2><span class="pill-badge">Player identity</span></div>
         <label class="field-label" for="profile-name">Display name</label>
         <input id="profile-name" class="text-input" maxlength="18" placeholder="Your player name" />
-        <label class="field-label" for="profile-avatar">Choose avatar</label>
+        <label class="field-label" for="profile-bio">Bio</label><textarea id="profile-bio" class="text-input" maxlength="160" rows="3" placeholder="A little about you…"></textarea><label class="field-label" for="profile-photo">Profile picture</label><input id="profile-photo" class="text-input" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted-copy small-note">Image is resized before saving and stored on this device.</p><label class="field-label" for="profile-avatar">Fallback avatar</label>
         <select id="profile-avatar" class="text-input">
           <option>🧩</option><option>🦊</option><option>🐼</option><option>🐸</option>
           <option>🐯</option><option>🐙</option><option>🦉</option><option>🐲</option>
@@ -45,7 +45,7 @@
         </select>
         <button class="primary" onclick="savePlayerProfile()">Save Profile</button>
         <p id="profile-feedback" class="feedback-note" aria-live="polite"></p>
-        <p class="muted-copy small-note">Your player identity is stored on this device. Sign in on the <a href="login.html">Account page</a> to access verified cloud features.</p>
+        <p class="muted-copy small-note">Your profile details and picture are currently saved on this device. Cloud profile sync is not enabled yet.</p>
       </section>
 
       <section class="panel-card">
