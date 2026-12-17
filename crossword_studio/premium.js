@@ -255,13 +255,15 @@
       const client = cloud && cloud.client;
       if (!client) { status.textContent = 'Cloud connection is still loading. Try again in a moment.'; return; }
       const { data: { session } } = await client.auth.getSession();
-      if (!session) { status.textContent = 'Sign in from Profile to chat with your AI companion.'; return; }
+      if (!session) { status.textContent = 'Sign in from the Account page to chat with your AI companion.'; return; }
       input.value = '';
       addMessage('user', message);
       status.textContent = 'Thinking…';
+      const rig = document.querySelector('.page-play .character-rig');
+      rig?.classList.remove('react-happy','react-oops'); rig?.classList.add('react-think');
       const context = {
-        character: document.getElementById('char-name-label')?.textContent || 'Elena',
-        personality: 'energetic, kind, playful, encouraging',
+        character: (() => { try { return getChar()?.name || document.getElementById('char-name-label')?.textContent || 'your companion'; } catch (_) { return 'your companion'; } })(),
+        personality: (() => { try { const ch = getChar(); return [ch?.style, ch?.perk].filter(Boolean).join(', ') || 'friendly, playful, encouraging'; } catch (_) { return 'friendly, playful, encouraging'; } })(),
         level: (() => { try { return getPlayerLevel(); } catch (_) { return 1; } })(),
         topic: (() => { try { return getActiveLevel()?.category || getActiveLevel()?.title || 'general'; } catch (_) { return 'general'; } })(),
         puzzleHint: document.getElementById('active-clue-text')?.textContent || 'No clue selected'
@@ -270,17 +272,25 @@
         const { data, error } = await client.functions.invoke('companion-chat', {
           body: { message, history: history.slice(-8), context }
         });
-        if (error) throw error;
+        if (error) {
+          let detail = error.message || 'AI request failed.';
+          try { const payload = await error.context?.clone?.().json(); detail = payload?.error || detail; } catch (_) {}
+          throw new Error(detail);
+        }
         if (!data?.reply) throw new Error(data?.error || 'No reply received.');
         addMessage('companion', data.reply);
         history.push({ role: 'user', text: message }, { role: 'model', text: data.reply });
         if (history.length > 8) history.splice(0, history.length - 8);
         status.textContent = '';
+        rig?.classList.remove('react-think','react-oops'); rig?.classList.add('react-happy');
+        setTimeout(() => rig?.classList.remove('react-happy'), 1200);
         speakCompanion(data.reply);
         dock.classList.add('cg-ai-speaking');
         setTimeout(() => dock.classList.remove('cg-ai-speaking'), 900);
       } catch (err) {
         console.warn('[Crossword Go AI]', err);
+        rig?.classList.remove('react-think','react-happy'); rig?.classList.add('react-oops');
+        setTimeout(() => rig?.classList.remove('react-oops'), 900);
         let code = err?.context?.body?.error || err?.message || '';
         let httpStatus = err?.context?.status || err?.status || 0;
         try {
@@ -290,7 +300,9 @@
             code = payload?.error || code;
           }
         } catch (_) {}
-        status.textContent = /429|quota|free_quota/i.test(String(code)) || httpStatus === 429 ? 'Free AI limit reached. Try again later.' :
+        status.textContent = /free_tier_not_confirmed/i.test(String(code)) ? 'AI chat is paused until the Gemini project is confirmed as Free Tier. This prevents accidental charges.' :
+          /daily_companion_limit_reached/i.test(String(code)) ? 'You have reached today’s companion chat limit. Come back tomorrow.' :
+          /429|quota|free_quota/i.test(String(code)) || httpStatus === 429 ? 'Free AI limit reached. Try again later.' :
           /503|ai_provider_unavailable|temporarily_unavailable/i.test(String(code)) || httpStatus === 503 || httpStatus === 502 ? 'The AI service is temporarily busy. Please try again in a minute.' :
           /ai_timeout|timeout/i.test(String(code)) || httpStatus === 504 ? 'The AI is taking too long to respond. Please try again.' :
           /gemini_access_denied|403/i.test(String(code)) ? 'Gemini rejected the API key or its permissions. Check the Gemini API key settings.' :
