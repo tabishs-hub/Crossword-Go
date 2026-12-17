@@ -84,34 +84,66 @@
   }
   function authPanel() {
     addPanel("cg-cloud-account", `<div class="panel-head"><h2>Account & Cloud Save</h2><span class="pill-badge" id="cg-cloud-status">Local mode</span></div>
-      <p class="muted-copy">Sign in to sync your profile and progress across devices. Your current local save remains available.</p>
+      <p class="muted-copy">Create an account or sign in. Email accounts must confirm their address before cloud rewards are enabled.</p>
       <label class="field-label" for="cg-email">Email address</label><input class="text-input" id="cg-email" type="email" placeholder="you@example.com" autocomplete="email">
-      <div class="cg-inline-actions"><button id="cg-magic-link" class="primary">Email magic link</button><button id="cg-google">Continue with Google</button></div>
-      <button id="cg-guest" class="cg-secondary">Continue as guest</button>
+      <label class="field-label" for="cg-password">Password</label><input class="text-input" id="cg-password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+      <div class="cg-inline-actions"><button id="cg-signup" class="primary">Create account</button><button id="cg-login" class="cg-secondary">Sign in</button></div>
+      <div class="cg-inline-actions"><button id="cg-resend" class="cg-secondary">Resend confirmation</button><button id="cg-reset" class="cg-secondary">Forgot password?</button></div>
+      <div class="cg-inline-actions"><button id="cg-magic-link" class="cg-secondary">Email magic link</button><button id="cg-google" class="cg-secondary">Continue with Google</button></div>
+      <div class="cg-inline-actions"><button id="cg-signout" class="cg-secondary" hidden>Sign out</button><button id="cg-guest" class="cg-secondary">Continue as guest</button></div>
       <p id="cg-auth-feedback" class="feedback-note" aria-live="polite"></p>
-      <small class="muted-copy">Cloud features activate only after you configure your own Supabase project and run the supplied SQL. Guest mode keeps progress on this device.</small>`, "main");
+      <small class="muted-copy">Guest progress stays on this device. Confirmed accounts can use cloud features.</small>`, "main");
     const status=$("cg-cloud-status"), feedback=$("cg-auth-feedback");
-    if (!supabaseClient) {
-      status.textContent = "Not configured";
-      feedback.textContent = "Add your Supabase URL and anon key to supabase-config.js to enable authentication.";
-    } else {
-      status.textContent = "Connected";
-      supabaseClient.auth.getSession().then(({data}) => {
-        if (data.session) { status.textContent = "Signed in"; feedback.textContent = `Connected as ${data.session.user.email || "your account"}.`; syncCloud(); }
-      });
-    }
-    $("cg-guest").onclick = () => { feedback.textContent = "Guest mode is active. Progress stays on this device until you link an account."; };
-    $("cg-magic-link").onclick = async () => {
-      if (!supabaseClient) return feedback.textContent = "Configure Supabase first.";
-      const email=$("cg-email").value.trim(); if (!email) return feedback.textContent="Enter your email address.";
-      const {error}=await supabaseClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
-      feedback.textContent=error ? error.message : "Magic link sent. Check your inbox.";
+    const email=()=> $("cg-email").value.trim().toLowerCase();
+    const password=()=> $("cg-password").value;
+    const showAuth=async(message="")=>{
+      if(!supabaseClient){status.textContent="Not configured";feedback.textContent="Supabase connection is missing.";return;}
+      const {data:{session}}=await supabaseClient.auth.getSession();
+      if(!session){status.textContent="Signed out";$("cg-signout").hidden=true;if(message)feedback.textContent=message;return;}
+      const user=session.user, confirmed=!!(user.email_confirmed_at||user.confirmed_at||user.app_metadata?.provider==="google");
+      status.textContent=confirmed?"Verified account":"Email not verified";
+      $("cg-signout").hidden=false;
+      feedback.textContent=confirmed?("Verified as "+(user.email||"your account")+". Cloud features are available."):("Confirmation is still required for "+(user.email||"this account")+". Check your inbox or resend the email.");
+      if(confirmed) syncCloud();
     };
-    $("cg-google").onclick = async () => {
-      if (!supabaseClient) return feedback.textContent = "Configure Supabase first.";
-      const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});
-      if(error) feedback.textContent=error.message;
+    if(!supabaseClient){status.textContent="Not configured";feedback.textContent="Authentication is unavailable until Supabase is configured.";return;}
+    showAuth();
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{
+      if(session) showAuth(); else {status.textContent="Signed out";$("cg-signout").hidden=true;}
+    });
+    $("cg-guest").onclick=()=>{feedback.textContent="Guest mode is active. Progress stays on this device.";};
+    $("cg-signup").onclick=async()=>{
+      if(!email()||password().length<8){feedback.textContent="Enter a valid email and a password with at least 8 characters.";return;}
+      const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      feedback.textContent=error?error.message:(data.session?"Account created.":"Account created. Check your inbox and confirm your email before signing in.");
+      showAuth(feedback.textContent);
     };
+    $("cg-login").onclick=async()=>{
+      if(!email()||!password()){feedback.textContent="Enter your email and password.";return;}
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email:email(),password:password()});
+      if(error){feedback.textContent=/email not confirmed/i.test(error.message)?"Your email is not confirmed. Use Resend confirmation.":error.message;return;}
+      await showAuth("Signed in.");
+    };
+    $("cg-resend").onclick=async()=>{
+      if(!email()){feedback.textContent="Enter the email address you registered with.";return;}
+      const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      feedback.textContent=error?error.message:"If the account needs confirmation, a new email has been sent. Check spam too.";
+    };
+    $("cg-reset").onclick=async()=>{
+      if(!email()){feedback.textContent="Enter your account email first.";return;}
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/profile.html"});
+      feedback.textContent=error?error.message:"If an account exists for that address, a password-reset email has been sent.";
+    };
+    $("cg-magic-link").onclick=async()=>{
+      if(!email()){feedback.textContent="Enter your email address.";return;}
+      const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/profile.html"}});
+      feedback.textContent=error?error.message:"If the address is eligible, a sign-in link has been sent.";
+    };
+    $("cg-google").onclick=async()=>{
+      const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/profile.html"}});
+      if(error)feedback.textContent=error.message;
+    };
+    $("cg-signout").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();feedback.textContent=error?error.message:"Signed out.";showAuth();};
   }
   async function syncCloud() {
     const st=storeRef(); if (!supabaseClient || !st) return;
