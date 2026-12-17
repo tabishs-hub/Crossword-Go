@@ -4,16 +4,16 @@
 .cg-reward-row:first-of-type{border-top:0}
 .cg-reward-row small{display:block;color:var(--muted,#64748b);margin-top:4px}
 .cg-inline-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-.cg-secondary{border:1px solid var(--border-color,#cbd5e1);background:transparent;border-radius:12px;padding:11px 16px;cursor:pointer}
-.cg-bond-track{height:11px;border-radius:20px;background:var(--surface-soft,#e2e8f0);overflow:hidden}
-.cg-bond-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65c7ef,#8b78ed);border-radius:20px;transition:width .5s ease}
+.cg-secondary{border:1px solid var(--tk-border,var(--border-color,#cbd5e1));background:var(--tk-card2,transparent);color:var(--tk-ink,inherit);border-radius:12px;padding:11px 16px;cursor:pointer}
+.cg-bond-track{height:11px;border-radius:20px;background:var(--tk-btn);overflow:hidden}
+.cg-bond-track span{display:block;height:100%;width:0;background:var(--tk-acc);border-radius:20px;transition:width .5s ease}
 .cg-bond-meta{display:flex;justify-content:space-between;margin-top:9px;font-size:.9rem}
 .cg-modal-backdrop{position:fixed;inset:0;z-index:10000;background:#10182799;display:grid;place-items:center;padding:20px}
 .cg-modal{width:min(440px,100%);background:var(--card-bg,#fff);color:var(--text,#172033);border-radius:22px;padding:26px;box-shadow:0 24px 80px #0003}
 .cg-kicker{font-size:.75rem;letter-spacing:.12em;color:var(--muted,#64748b);font-weight:800}
 .cg-modal h2{margin:12px 0 8px}.cg-modal p{line-height:1.6;color:var(--muted,#64748b)}
 .cg-modal-actions{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
-.cg-modal button:focus-visible,.cg-addon-panel button:focus-visible,.cg-addon-panel input:focus-visible{outline:3px solid #3789ff;outline-offset:3px}
+.cg-modal button:focus-visible,.cg-addon-panel button:focus-visible,.cg-addon-panel input:focus-visible{outline:3px solid var(--tk-acc,#3789ff);outline-offset:3px}
 @media(max-width:480px){.cg-reward-row{align-items:flex-start}.cg-inline-actions>*{flex:1}.cg-modal{padding:21px}}
 @media(prefers-reduced-motion:reduce){.cg-bond-track span{transition:none}}
 
@@ -44,3 +44,8 @@ body[class*="theme-"] .cg-cloud-quest{
 .cg-cloud-quest-list{display:grid;gap:10px}
 body[class*="theme-"] #cg-cloud-quests .feedback-note{color:var(--tk-soft)}
 body[class*="theme-"] #cg-cloud-quests .cg-cloud-quest button.primary{background:var(--tk-acc);color:var(--tk-onacc);border-color:var(--tk-accd)}
+
+/* Consistent account access across the app */
+.cg-account-page .cg-addon-panel{margin-top:18px}
+.cg-account-page .cg-inline-actions button{min-height:42px}
+.cg-account-page .cg-addon-panel{background:var(--tk-card)!important;border:1px solid var(--tk-border)!important;color:var(--tk-ink)!important}
