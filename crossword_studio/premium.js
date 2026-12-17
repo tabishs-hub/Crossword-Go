@@ -49,7 +49,7 @@
       ['daily.html', 'Quests', I.quests, ['daily.html']],
       ['play.html', 'Play', I.play, ['play.html']],
       ['roster.html', 'Heroes', I.heroes, ['roster.html']],
-      ['profile.html', 'Profile', I.profile, ['profile.html', 'settings.html']]
+      ['achievements.html', 'Achievements', I.sparkle, ['achievements.html']]
     ];
     const n = document.createElement('nav'); n.className = 'pnav'; n.setAttribute('aria-label', 'Main');
     n.innerHTML = items.map(([href, label, icon, on]) => {
@@ -212,7 +212,7 @@
     const dock = document.createElement('aside'); dock.className = 'companion-dock'; dock.setAttribute('aria-label', 'Your crossword companion');
     const tools = document.createElement('div'); tools.className = 'companion-dock-tools';
     tools.innerHTML = '<span class="companion-live">YOUR COMPANION</span><button type="button" data-companion-voice aria-pressed="false">🔇 Voice off</button><label class="companion-voice-label">Character voice<select data-companion-voice-select aria-label="Choose this character voice"></select></label>';
-    dock.appendChild(panel); dock.appendChild(tools); document.body.appendChild(dock);
+    dock.appendChild(panel); dock.appendChild(tools); const workspace = document.querySelector('.page-play .workspace'); if (workspace) workspace.insertBefore(dock, workspace.querySelector('.clues-panel'));
     tools.querySelector('[data-companion-voice]').addEventListener('click', () => { const next = !voiceOn(); setVoice(next); if (next) speakCompanion('I am here. Let us solve this crossword together!'); });
     setVoice(voiceOn()); installVoicePicker(); setCompanionSize(localStorage.getItem(companionSizeKey) || 'large');
     const originalRefresh = window.refreshCharacterUI;
