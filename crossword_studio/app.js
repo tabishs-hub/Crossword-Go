@@ -297,12 +297,14 @@ const WORD_BANK = [
 ];
 function getUniqueWordBank() {
   const unique = new Map();
-  WORD_BANK.forEach(([word, clue, category]) => {
+  const localAIWords = Array.isArray(store?.aiWordBank) ? store.aiWordBank : [];
+  [...WORD_BANK, ...localAIWords].forEach(([word, clue, category]) => {
     const key = String(word || "").toUpperCase().replace(/[^A-Z]/g, "");
-    if (!key) return;
+    const cleanClue = String(clue || "").trim().slice(0, 140);
+    if (key.length < 3 || key.length > 11 || cleanClue.length < 6) return;
     const previous = unique.get(key);
     if (!previous || (!previous[2] && category) || (previous[2] === "general" && category && category !== "general")) {
-      unique.set(key, [key, String(clue || "").trim(), category || "general"]);
+      unique.set(key, [key, cleanClue, category || "general"]);
     }
   });
   return [...unique.values()];
@@ -2028,6 +2030,16 @@ async function playAICrossword() {
     }
     if (!Array.isArray(data?.words) || data.words.length < 12) throw new Error("The AI returned an incomplete crossword. Try again.");
     const pairs = data.words.map(item => [item.answer, item.clue]);
+    // Keep validated AI entries in this player's local word bank so future procedural
+    // puzzles can draw from an expanding, personalized pool without repeating the same set.
+    const aiEntries = data.words.map(item => [
+      String(item.answer || "").toUpperCase().replace(/[^A-Z]/g, ""),
+      String(item.clue || "").trim().slice(0, 140),
+      topic === "all" ? "general" : topic
+    ]).filter(([word, clue]) => word.length >= 3 && word.length <= 11 && clue.length >= 8);
+    const existingAI = Array.isArray(store.aiWordBank) ? store.aiWordBank : [];
+    const mergedAI = new Map([...existingAI, ...aiEntries].map(entry => [entry[0], entry]));
+    store.aiWordBank = [...mergedAI.values()].slice(-500);
     const id = `ai_${Date.now()}_${Math.floor(Math.random()*100000)}`;
     const topicLabel = topic === "all" ? "Mixed Topics" : topic[0].toUpperCase()+topic.slice(1);
     const level = autoBuildLevel(id, `AI • ${topicLabel} • ${difficulty}`, 100, pairs);
