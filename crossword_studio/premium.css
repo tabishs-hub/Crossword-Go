@@ -545,3 +545,34 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
  .page-profile .profile-avatar{width:84px!important;height:84px!important;flex-basis:84px!important;border-radius:22px!important}
  .page-profile .profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* Companion recovery: restore the original character DOM and artwork sizing. */
+html body.page-play.theme-sky .companion-dock,
+html body.page-play .companion-dock{display:grid!important;position:relative!important;inset:auto!important;float:none!important;transform:none!important;width:min(100% - 28px,1040px)!important;max-width:1040px!important;max-height:none!important;overflow:visible!important;margin:14px auto 104px!important;padding:14px!important;box-sizing:border-box!important;grid-template-columns:minmax(0,1fr) 220px!important;grid-template-areas:"portrait tools" "portrait chat"!important;gap:12px!important;z-index:1!important;border-radius:22px!important}
+html body.page-play .companion-dock>.character-panel,
+html body.page-play.theme-sky .companion-dock>.character-panel{display:grid!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;grid-area:portrait!important;grid-template-columns:150px minmax(0,1fr)!important;grid-template-rows:auto 1fr!important;align-items:center!important;gap:10px 14px!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body.page-play .companion-dock .stage-controls{display:flex!important;grid-column:1/-1!important;position:static!important;align-items:center!important}
+html body.page-play .companion-dock #stage-box,
+html body.page-play .companion-dock .stage-box{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;grid-column:1!important;grid-row:2!important;width:150px!important;height:178px!important;min-height:178px!important;max-height:none!important;align-items:flex-end!important;justify-content:center!important;overflow:hidden!important;margin:0!important;border-radius:20px!important}
+html body.page-play .companion-dock #character-rig,
+html body.page-play .companion-dock .character-rig{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;inset:auto!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:132px!important;height:166px!important;flex:0 0 132px!important;margin:0!important;transform:scale(.92)!important;transform-origin:bottom center!important}
+html body.page-play .companion-dock #default-character,
+html body.page-play .companion-dock .default-rig{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important}
+html body.page-play .companion-dock #custom-character-img{max-width:100%;max-height:100%;object-fit:contain}
+html body.page-play .companion-dock .speech-bubble{display:block!important;visibility:visible!important;grid-column:2!important;grid-row:2!important;position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;margin:0!important;padding:14px!important;align-self:center!important}
+html body.page-play .companion-dock-tools{grid-area:tools!important;display:flex!important;flex-direction:column!important;position:relative!important;min-width:0!important;gap:10px!important}
+html body.page-play .companion-dock .cg-ai-chat{grid-area:chat!important;width:100%!important;min-width:0!important}
+html body.page-play .companion-dock .character-page-link{display:none!important}
+@media(max-width:900px){
+ html body.page-play .companion-dock{width:calc(100% - 20px)!important;margin:12px auto 100px!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"portrait" "tools" "chat"!important;padding:12px!important}
+ html body.page-play .companion-dock>.character-panel{grid-template-columns:112px minmax(0,1fr)!important}
+ html body.page-play .companion-dock .stage-box{width:112px!important;height:132px!important;min-height:132px!important}
+ html body.page-play .companion-dock .character-rig{transform:scale(.72)!important}
+ html body.page-play .companion-dock-tools{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+}
+@media(max-width:420px){
+ html body.page-play .companion-dock>.character-panel{grid-template-columns:96px minmax(0,1fr)!important;gap:8px!important}
+ html body.page-play .companion-dock .stage-box{width:96px!important;height:116px!important;min-height:116px!important}
+ html body.page-play .companion-dock .character-rig{transform:scale(.62)!important}
+ html body.page-play .companion-dock .speech-bubble{padding:9px!important}
+}
