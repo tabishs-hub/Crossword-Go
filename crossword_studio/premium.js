@@ -122,22 +122,32 @@
     const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang || ''));
     return english.length ? english : voices;
   }
+  function characterVoicePool(voices) {
+    const pool = preferredVoicePool(voices);
+    const gender = getCompanionGender();
+    const pattern = voiceGenderPatterns[gender];
+    const matched = pool.filter(v => pattern.test((v.name || '') + ' ' + (v.voiceURI || '')));
+    // Some browsers expose no gender metadata. Keep those voices available and use
+    // a character-specific pitch profile rather than falsely claiming a gender match.
+    return matched.length ? matched : pool;
+  }
   function selectedCompanionVoice() {
-    if (!availableCompanionVoices.length) return null;
+    const pool = characterVoicePool(availableCompanionVoices);
+    if (!pool.length) return null;
     const saved = localStorage.getItem(getCharacterVoiceKey());
     if (saved) {
-      const match = availableCompanionVoices.find(v => v.voiceURI === saved);
+      const match = pool.find(v => v.voiceURI === saved);
       if (match) return match;
     }
-    const pool = preferredVoicePool(availableCompanionVoices);
     return pool[(getCharacterVoiceIndex() * 3) % pool.length] || pool[0] || null;
   }
   function refreshVoicePicker() {
     const picker = document.querySelector('[data-companion-voice-select]');
     if (!picker) return;
     const current = localStorage.getItem(getCharacterVoiceKey()) || '';
+    const compatibleVoices = characterVoicePool(availableCompanionVoices);
     picker.replaceChildren();
-    if (!availableCompanionVoices.length) {
+    if (!compatibleVoices.length) {
       const option = document.createElement('option');
       option.value = ''; option.textContent = 'No system voices found';
       picker.appendChild(option); picker.disabled = true; return;
@@ -146,7 +156,7 @@
     const automatic = document.createElement('option');
     automatic.value = ''; automatic.textContent = 'Auto voice for character';
     picker.appendChild(automatic);
-    availableCompanionVoices.forEach(voice => {
+    compatibleVoices.forEach(voice => {
       const option = document.createElement('option');
       option.value = voice.voiceURI;
       option.textContent = voice.name + ' (' + voice.lang + ')';
@@ -178,9 +188,10 @@
     const gender = getCompanionGender();
     const selectedVoice = selectedCompanionVoice();
     if (selectedVoice) utterance.voice = selectedVoice;
-    const pitchProfiles = [0.62, 0.76, 0.9, 1.04, 1.18, 1.34, 1.48, 0.84, 1.26, 0.7];
-    const rateProfiles = [0.82, 0.9, 0.98, 1.06, 1.14, 0.94, 1.1, 0.86, 1.02, 1.18];
-    utterance.pitch = Math.max(0.5, Math.min(2, pitchProfiles[index % pitchProfiles.length] * (gender === 'female' ? 1.04 : 0.94)));
+    const pitchProfiles = [1.34, 0.78, 1.48, 0.88, 1.22, 0.94, 1.42, 0.82, 1.52, 0.9, 1.28, 0.86, 1.16, 1.04, 1.46, 0.76, 1.38, 0.98, 1.18, 0.84];
+    const rateProfiles = [1.12, 0.88, 1.2, 1.04, 0.92, 0.86, 1.16, 1.08, 0.9, 0.82, 1.22, 0.94, 0.88, 1.18, 1.1, 0.84, 1.14, 1.02, 0.9, 0.86];
+    const genderPitch = gender === 'female' ? 1.08 : 0.92;
+    utterance.pitch = Math.max(0.5, Math.min(2, pitchProfiles[index % pitchProfiles.length] * genderPitch));
     utterance.rate = rateProfiles[index % rateProfiles.length];
     utterance.volume = 1;
     const rig = document.querySelector('.page-play .character-rig');
@@ -274,7 +285,34 @@
       rig?.classList.remove('react-happy','react-oops'); rig?.classList.add('react-think');
       const context = {
         character: (() => { try { return getChar()?.name || document.getElementById('char-name-label')?.textContent || 'your companion'; } catch (_) { return 'your companion'; } })(),
-        personality: (() => { try { const ch = getChar(); return [ch?.style, ch?.perk].filter(Boolean).join(', ') || 'friendly, playful, encouraging'; } catch (_) { return 'friendly, playful, encouraging'; } })(),
+        personality: (() => {
+          try {
+            const ch = getChar();
+            const personas = {
+              Energetic: 'high-energy cheerleader; uses upbeat short phrases and celebrates momentum',
+              Analytical: 'calm strategist; explains patterns and logical deductions step by step',
+              Curious: 'inquisitive explorer; asks thoughtful questions and points out interesting word facts',
+              Bold: 'fearless challenger; pushes the player toward difficult clues without being rude',
+              Graceful: 'elegant and composed; speaks smoothly and values precision',
+              Grounded: 'practical guide; gives clear, steady advice without hype',
+              Bright: 'sunny optimist; uses cheerful language and light humor',
+              Sharp: 'quick-witted decoder; spots concise clues and enjoys clever wordplay',
+              Mystic: 'enigmatic storyteller; uses subtle mystery metaphors but keeps hints useful',
+              Composed: 'measured tactician; plans ahead and avoids rushed guesses',
+              Lively: 'playful competitor; keeps the pace lively and encouraging',
+              Steady: 'patient builder; breaks hard clues into manageable steps',
+              Poised: 'thoughtful mentor; calm, polished, and reassuring without empty praise',
+              Driven: 'focused speed-runner; motivates efficient solving and smart streaks',
+              Spirited: 'confident risk-taker; encourages bold but checked guesses',
+              Methodical: 'precise teacher; uses systematic elimination and clear reasoning',
+              Radiant: 'warm motivator; notices progress and celebrates small wins',
+              Alert: 'observant scout; scans for crossing-letter patterns and overlooked details',
+              Regal: 'confident commander; gives concise strategic direction',
+              Veteran: 'experienced puzzle master; shares practical tactics and dry humor'
+            };
+            return personas[ch?.style] || 'friendly, concise crossword coach';
+          } catch (_) { return 'friendly, concise crossword coach'; }
+        })(),
         level: (() => { try { return getPlayerLevel(); } catch (_) { return 1; } })(),
         topic: (() => { try { return getActiveLevel()?.category || getActiveLevel()?.title || 'general'; } catch (_) { return 'general'; } })(),
         puzzleHint: document.getElementById('active-clue-text')?.textContent || 'No clue selected'
