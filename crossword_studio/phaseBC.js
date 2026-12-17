@@ -140,10 +140,45 @@
     };
     wrapped.__cgWrapped=true; window.checkLevelCompletionUI=wrapped;
   }
+  async function leaderboardPanel() {
+    const panel = addPanel("cg-global-leaderboard", `
+      <div class="panel-head"><h2>🏆 Global Leaderboard</h2><span class="pill-badge">Verified ranks</span></div>
+      <p class="muted-copy">Players are ranked by server-verified rank points. Local practice points do not affect this board.</p>
+      <div id="cg-leaderboard-status" class="feedback-note" aria-live="polite">Loading leaderboard…</div>
+      <ol id="cg-leaderboard-list" class="cg-leaderboard-list"></ol>
+      <button id="cg-leaderboard-refresh" class="cg-secondary" type="button">Refresh</button>`, "main");
+    if (!panel || !supabaseClient) {
+      const status = $("cg-leaderboard-status");
+      if (status) status.textContent = "Cloud connection is not configured. Local ranks still work on this device.";
+      return;
+    }
+    const status = $("cg-leaderboard-status"), list = $("cg-leaderboard-list"), refresh = $("cg-leaderboard-refresh");
+    const load = async () => {
+      status.textContent = "Loading verified rankings…";
+      list.replaceChildren();
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) { status.textContent = "Sign in on your Profile page to view the global leaderboard."; return; }
+      const { data, error } = await supabaseClient.rpc("get_public_leaderboard", { p_limit: 50 });
+      if (error) { status.textContent = "Leaderboard is temporarily unavailable. " + error.message; return; }
+      if (!data?.length) { status.textContent = "No verified scores yet. Complete a published cloud puzzle to appear here."; return; }
+      data.forEach((entry) => {
+        const item = document.createElement("li");
+        item.className = "cg-leaderboard-row";
+        const rank = document.createElement("strong"); rank.textContent = "#" + entry.rank_position;
+        const name = document.createElement("span"); name.textContent = entry.display_name || entry.username || "Puzzle Explorer";
+        const points = document.createElement("b"); points.textContent = (Number(entry.rank_points) || 0) + " RP";
+        item.append(rank, name, points); list.appendChild(item);
+      });
+      status.textContent = "Top " + data.length + " players · updates after verified cloud puzzle completions.";
+    };
+    refresh.onclick = load;
+    await load();
+  }
   function init() {
     const path=location.pathname.split("/").pop();
     if(path==="index.html" || path==="") onboarding();
-    if(path==="daily.html") dailyExtras();
+    if(path==="daily.html") { dailyExtras(); leaderboardPanel(); }
+    if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") { companionPanel(); authPanel(); }
     bindCompletion();
     addEvent("install_or_visit",{page:path||"home"});
