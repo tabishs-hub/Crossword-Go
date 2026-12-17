@@ -216,5 +216,20 @@
     addEvent("install_or_visit",{page:path||"home"});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
-  window.CrosswordGoCloud={get client(){return supabaseClient;},sync:syncCloud,track:addEvent};
+  async function verifiedPuzzleAction(body) {
+    if (!supabaseClient) throw new Error("Cloud authentication is not configured.");
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (!session) throw new Error("Sign in with a verified account first.");
+    const { data, error } = await supabaseClient.functions.invoke("submit-puzzle", { body });
+    if (error) throw new Error(error.message || "Puzzle verification request failed.");
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+  const startVerifiedAttempt = (puzzleId) => verifiedPuzzleAction({action:"start",puzzle_id:puzzleId});
+  const recordVerifiedHint = (attemptId) => verifiedPuzzleAction({action:"hint",attempt_id:attemptId});
+  const submitVerifiedAttempt = (attemptId,answers) => verifiedPuzzleAction({action:"submit",attempt_id:attemptId,answers});
+  window.CrosswordGoCloud={
+    get client(){return supabaseClient;},sync:syncCloud,track:addEvent,
+    startVerifiedAttempt,recordVerifiedHint,submitVerifiedAttempt
+  };
 })();
