@@ -49,3 +49,22 @@ body[class*="theme-"] #cg-cloud-quests .cg-cloud-quest button.primary{background
 .cg-account-page .cg-addon-panel{margin-top:18px}
 .cg-account-page .cg-inline-actions button{min-height:42px}
 .cg-account-page .cg-addon-panel{background:var(--tk-card)!important;border:1px solid var(--tk-border)!important;color:var(--tk-ink)!important}
+
+
+/* Dedicated authentication page */
+.cg-login-page{width:min(100% - 28px,560px);margin:clamp(24px,6vh,64px) auto 110px}
+.cg-login-hero{text-align:center;padding:30px 24px 20px}
+.cg-login-mark{width:68px;height:68px;margin:0 auto 14px;border-radius:22px;display:grid;place-items:center;font-size:2rem;background:var(--tk-card2);border:1px solid var(--tk-border)}
+.cg-login-hero h1{margin:5px 0 8px;font-size:clamp(1.7rem,5vw,2.3rem)}
+.cg-login-card{padding:clamp(18px,4vw,28px);margin-top:14px}
+.cg-login-card .field-label{display:block;margin:14px 0 6px;font-weight:800}
+.cg-login-card .text-input{width:100%;min-height:46px}
+.cg-login-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cg-login-actions button{min-height:46px}
+.cg-login-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:var(--tk-muted)}
+.cg-login-divider:before,.cg-login-divider:after{content:"";height:1px;flex:1;background:var(--tk-border)}
+.cg-login-google{width:100%;min-height:48px}
+.cg-login-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;font-size:.9rem}
+.cg-login-page .cg-addon-panel{margin-top:0}
+.cg-login-page .cg-account-intro{margin-top:12px}
+@media(max-width:480px){.cg-login-actions{grid-template-columns:1fr}}
