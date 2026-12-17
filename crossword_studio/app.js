@@ -915,7 +915,9 @@ function renderProfilePage() {
   const bar = document.getElementById("profile-xp-bar");
   const stats = store.playerStats;
   if (name) name.textContent = store.playerName;
-  if (avatar) { if (store.playerPhoto) { avatar.replaceChildren(); const img = document.createElement("img"); img.src = store.playerPhoto; img.alt = "Profile picture"; avatar.appendChild(img); } else avatar.textContent = store.playerAvatar; }\n  const bioDisplay = document.getElementById("profile-display-bio");\n  if (bioDisplay) bioDisplay.textContent = store.playerBio || "Add a short bio to introduce yourself.";
+  if (avatar) { if (store.playerPhoto) { avatar.replaceChildren(); const img = document.createElement("img"); img.src = store.playerPhoto; img.alt = "Profile picture"; avatar.appendChild(img); } else avatar.textContent = store.playerAvatar; }
+  const bioDisplay = document.getElementById("profile-display-bio");
+  if (bioDisplay) bioDisplay.textContent = store.playerBio || "Add a short bio to introduce yourself.";
   if (level) level.textContent = `Level ${progress.level}`;
   if (xp) xp.textContent = `${progress.current} / ${progress.needed} XP`;
   if (bar) bar.style.width = `${Math.min(100, progress.current / progress.needed * 100)}%`;
@@ -932,8 +934,10 @@ function renderProfilePage() {
     : "—");
   const nameInput = document.getElementById("profile-name");
   const avatarInput = document.getElementById("profile-avatar");
+  const bioInput = document.getElementById("profile-bio");
   if (nameInput) nameInput.value = store.playerName;
   if (avatarInput) avatarInput.value = store.playerAvatar;
+  if (bioInput) bioInput.value = store.playerBio || "";
 
   const achievements = document.getElementById("achievement-grid");
   if (achievements) {
