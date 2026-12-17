@@ -86,14 +86,39 @@
   const companionVoiceKey = 'cg_companion_voice_enabled';
   const companionSizeKey = 'cg_companion_size';
   const voiceOn = () => localStorage.getItem(companionVoiceKey) === 'true';
+  function getCompanionGender() {
+    try {
+      const character = typeof getChar === 'function' ? getChar() : null;
+      return String(character?.gender || '').toLowerCase() === 'female' ? 'female' : 'male';
+    } catch (_) { return 'female'; }
+  }
+  function selectCompanionVoice(voices, gender) {
+    const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang));
+    const pool = english.length ? english : voices;
+    const femaleNames = /female|samantha|ava|allison|susan|zira|jenny|aria|libby|sonia|natasha|moira|tessa|karen|victoria|fiona|siri.*female/i;
+    const maleNames = /male|david|mark|guy|ryan|george|daniel|james|alex|fred|tom|oliver|liam|siri.*male/i;
+    const preferred = gender === 'female' ? femaleNames : maleNames;
+    const opposite = gender === 'female' ? maleNames : femaleNames;
+    return pool.find(v => preferred.test(v.name)) ||
+      pool.find(v => preferred.test(v.voiceURI || '')) ||
+      pool.find(v => !opposite.test(v.name)) || pool[0] || null;
+  }
   function speakCompanion(line) {
     if (!voiceOn() || !line || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(String(line).slice(0, 220));
-    utterance.rate = 1.02; utterance.pitch = 1.08; utterance.volume = 0.9;
+    const gender = getCompanionGender();
+    utterance.rate = 1.02;
+    utterance.pitch = gender === 'female' ? 1.22 : 0.88;
+    utterance.volume = 0.9;
     const voices = window.speechSynthesis.getVoices();
-    utterance.voice = voices.find(v => /^en(-|_)(US|GB)/i.test(v.lang)) || voices[0] || null;
+    utterance.voice = selectCompanionVoice(voices, gender);
     window.speechSynthesis.speak(utterance);
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      // Voice lists load asynchronously in some browsers; the next line uses the updated list.
+    });
   }
   function setVoice(enabled) {
     localStorage.setItem(companionVoiceKey, String(!!enabled));
