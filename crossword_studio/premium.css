@@ -376,3 +376,38 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
  .page-play .character-rig .char-head,.page-play .character-rig .char-torso,.page-play .character-rig .char-eyes,
  .page-play .character-rig.react-happy,.page-play .character-rig.react-think,.page-play .character-rig.react-oops{animation:none!important}
 }
+
+
+/* Phone screenshot follow-up: remove the two overlapping layers. */
+@media (max-width:700px) {
+  .page-play .companion-dock {
+    position:static!important; inset:auto!important; top:auto!important; right:auto!important;
+    bottom:auto!important; left:auto!important; transform:none!important;
+    float:none!important; clear:both!important; width:calc(100% - 20px)!important;
+    max-width:520px!important; max-height:none!important; overflow:visible!important;
+    margin:12px auto 92px!important; display:flex!important; flex-direction:column!important;
+    box-sizing:border-box!important; z-index:1!important;
+  }
+  .page-play .companion-dock .character-panel {
+    display:grid!important; grid-template-columns:96px minmax(0,1fr)!important;
+    align-items:center!important; gap:8px!important;
+  }
+  .page-play .companion-dock .stage-controls { grid-column:1/-1!important; }
+  .page-play .companion-dock .stage-box {
+    grid-column:1!important; grid-row:2 / span 2!important; width:96px!important;
+    height:116px!important; min-height:116px!important; aspect-ratio:auto!important;
+  }
+  .page-play .companion-dock .speech-bubble { grid-column:2!important; min-width:0!important; }
+  .page-play .companion-dock .perk-sub { grid-column:2!important; }
+  .page-play .companion-dock .companion-dock-tools,
+  .page-play .companion-dock .cg-ai-chat { width:100%!important; min-width:0!important; }
+  .page-play .onscreen-kb { position:static!important; inset:auto!important; bottom:auto!important; z-index:1!important; }
+  .page-play .board-card { overflow:visible!important; }
+  .page-play .grid-scroll { overflow-x:auto!important; overflow-y:hidden!important; justify-content:flex-start!important; }
+  .page-play .grid { margin-inline:auto!important; }
+  .page-play .workspace { padding-bottom:0!important; }
+  .page-play .game-hud { flex-wrap:wrap!important; overflow:visible!important; width:calc(100% - 16px)!important; }
+  .page-play .game-hud select { flex:1 1 100px!important; max-width:140px!important; }
+  .page-play .game-hud button { flex:1 1 auto!important; }
+  .page-play .pnav { z-index:200!important; }
+}
