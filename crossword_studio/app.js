@@ -297,7 +297,7 @@ const WORD_BANK = [
 ];
 function getUniqueWordBank() {
   const unique = new Map();
-  const localAIWords = Array.isArray(store?.aiWordBank) ? store.aiWordBank : [];
+  const localAIWords = typeof store !== "undefined" && Array.isArray(store.aiWordBank) ? store.aiWordBank : [];
   [...WORD_BANK, ...localAIWords].forEach(([word, clue, category]) => {
     const key = String(word || "").toUpperCase().replace(/[^A-Z]/g, "");
     const cleanClue = String(clue || "").trim().slice(0, 140);
