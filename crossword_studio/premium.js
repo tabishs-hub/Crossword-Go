@@ -212,7 +212,7 @@
     const dock = document.createElement('aside'); dock.className = 'companion-dock'; dock.setAttribute('aria-label', 'Your crossword companion');
     const tools = document.createElement('div'); tools.className = 'companion-dock-tools';
     tools.innerHTML = '<span class="companion-live">YOUR COMPANION</span><button type="button" data-companion-voice aria-pressed="false">🔇 Voice off</button><label class="companion-voice-label">Character voice<select data-companion-voice-select aria-label="Choose this character voice"></select></label>';
-    dock.appendChild(panel); dock.appendChild(tools); const workspace = $('.page-play .workspace'); if (workspace) workspace.prepend(dock); else document.body.appendChild(dock);
+    dock.appendChild(panel); dock.appendChild(tools); document.body.appendChild(dock);
     tools.querySelector('[data-companion-voice]').addEventListener('click', () => { const next = !voiceOn(); setVoice(next); if (next) speakCompanion('I am here. Let us solve this crossword together!'); });
     setVoice(voiceOn()); installVoicePicker(); setCompanionSize(localStorage.getItem(companionSizeKey) || 'large');
     const originalRefresh = window.refreshCharacterUI;
