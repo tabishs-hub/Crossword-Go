@@ -89,35 +89,66 @@
   function getCompanionGender() {
     try {
       const character = typeof getChar === 'function' ? getChar() : null;
-      return String(character?.gender || '').toLowerCase() === 'female' ? 'female' : 'male';
+      return String(character?.gender || '').trim().toLowerCase() === 'female' ? 'female' : 'male';
     } catch (_) { return 'female'; }
+  }
+  const voiceGenderPatterns = {
+    female: /\\b(female|woman|zira|samantha|ava|allison|susan|jenny|aria|libby|sonia|natasha|moira|tessa|karen|victoria|fiona|siri.*female)\\b/i,
+    male: /\\b(male|man|david|mark|guy|ryan|george|daniel|james|fred|tom|oliver|liam|siri.*male)\\b/i
+  };
+  let availableCompanionVoices = [];
+  let voiceListReady = false;
+  function getCharacterVoiceIndex() {
+    try {
+      const chars = Array.isArray(CHARACTERS) ? CHARACTERS : [];
+      const id = typeof getChar === 'function' ? getChar()?.id : '';
+      return Math.max(0, chars.findIndex(ch => ch.id === id));
+    } catch (_) { return 0; }
   }
   function selectCompanionVoice(voices, gender) {
     const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang));
     const pool = english.length ? english : voices;
-    const femaleNames = /female|samantha|ava|allison|susan|zira|jenny|aria|libby|sonia|natasha|moira|tessa|karen|victoria|fiona|siri.*female/i;
-    const maleNames = /male|david|mark|guy|ryan|george|daniel|james|alex|fred|tom|oliver|liam|siri.*male/i;
-    const preferred = gender === 'female' ? femaleNames : maleNames;
-    const opposite = gender === 'female' ? maleNames : femaleNames;
-    return pool.find(v => preferred.test(v.name)) ||
-      pool.find(v => preferred.test(v.voiceURI || '')) ||
-      pool.find(v => !opposite.test(v.name)) || pool[0] || null;
+    if (!pool.length) return null;
+    const preferred = pool.filter(v => voiceGenderPatterns[gender].test(v.name || '') || voiceGenderPatterns[gender].test(v.voiceURI || ''));
+    if (preferred.length) return preferred[getCharacterVoiceIndex() % preferred.length];
+    // Voice names are not consistently labelled by operating systems. Rotate through
+    // available voices per character instead of silently assigning the same first voice.
+    return pool[getCharacterVoiceIndex() % pool.length];
   }
   function speakCompanion(line) {
     if (!voiceOn() || !line || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices();
+    if (voices.length) {
+      availableCompanionVoices = voices;
+      voiceListReady = true;
+    }
+    if (!voiceListReady) {
+      const retry = () => {
+        const loaded = synth.getVoices();
+        if (!loaded.length) return;
+        availableCompanionVoices = loaded;
+        voiceListReady = true;
+        synth.removeEventListener('voiceschanged', retry);
+        speakCompanion(line);
+      };
+      synth.addEventListener('voiceschanged', retry);
+      return;
+    }
+    synth.cancel();
     const utterance = new SpeechSynthesisUtterance(String(line).slice(0, 220));
     const gender = getCompanionGender();
-    utterance.rate = 1.02;
-    utterance.pitch = gender === 'female' ? 1.22 : 0.88;
+    const selectedVoice = selectCompanionVoice(availableCompanionVoices, gender);
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.rate = 1.0 + (getCharacterVoiceIndex() % 3) * 0.035;
+    utterance.pitch = gender === 'female' ? 1.16 + (getCharacterVoiceIndex() % 3) * 0.035 : 0.88 + (getCharacterVoiceIndex() % 3) * 0.035;
     utterance.volume = 0.9;
-    const voices = window.speechSynthesis.getVoices();
-    utterance.voice = selectCompanionVoice(voices, gender);
-    window.speechSynthesis.speak(utterance);
+    synth.speak(utterance);
   }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.addEventListener('voiceschanged', () => {
-      // Voice lists load asynchronously in some browsers; the next line uses the updated list.
+      availableCompanionVoices = window.speechSynthesis.getVoices();
+      voiceListReady = availableCompanionVoices.length > 0;
     });
   }
   function setVoice(enabled) {
