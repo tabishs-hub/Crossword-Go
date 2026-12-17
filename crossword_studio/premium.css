@@ -350,3 +350,29 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
 @keyframes cgListen{from{transform:translateY(0)}to{transform:translateY(-2px)}}
 @keyframes cgBubble{from{box-shadow:0 0 0 0 rgba(77,124,255,0)}to{box-shadow:0 0 0 3px rgba(77,124,255,.2)}}
 @media(prefers-reduced-motion:reduce){.page-play .character-rig.react-speaking,.page-play .companion-dock.cg-ai-speaking .speech-bubble{animation:none!important}}
+
+
+/* Companion animation pass: idle life, expressive reactions and speaking motion.
+   The existing character DOM/artwork is retained; only transforms and facial parts animate. */
+.page-play .character-rig:not(.react-speaking) .char-head{animation:cgIdleHead 4.8s ease-in-out infinite}
+.page-play .character-rig .char-torso{transform-origin:50% 0;animation:cgBreathe 3.2s ease-in-out infinite}
+.page-play .character-rig .char-eyes{animation:cgBlink 5.2s linear infinite}
+.page-play .character-rig.react-happy{animation:cgCelebrate .72s cubic-bezier(.2,1.4,.4,1) 2}
+.page-play .character-rig.react-happy .char-head{animation:cgHappyHead .72s ease-in-out 2}
+.page-play .character-rig.react-think .char-head{animation:cgThink 1.8s ease-in-out 1}
+.page-play .character-rig.react-oops{animation:cgOops .42s ease-in-out 2}
+.page-play .character-rig.react-oops .char-eyes{animation:cgOopsEyes .42s ease-in-out 2}
+.page-play .character-rig.react-speaking .char-mouth{animation:cgTalk .18s ease-in-out infinite alternate}
+.page-play .character-rig.react-speaking .char-head{animation:cgListen .7s ease-in-out infinite alternate}
+@keyframes cgIdleHead{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-2px) rotate(-1deg)}70%{transform:translateY(0) rotate(1deg)}}
+@keyframes cgBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.018)}}
+@keyframes cgBlink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.12)}}
+@keyframes cgCelebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}35%{transform:translateY(-13px) rotate(-5deg) scale(1.06)}70%{transform:translateY(-5px) rotate(4deg) scale(1.03)}}
+@keyframes cgHappyHead{0%,100%{transform:rotate(0)}35%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
+@keyframes cgThink{0%,100%{transform:rotate(0)}35%,65%{transform:rotate(5deg) translateY(-2px)}}
+@keyframes cgOops{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-3deg)}75%{transform:translateX(5px) rotate(3deg)}}
+@keyframes cgOopsEyes{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@media(prefers-reduced-motion:reduce){
+ .page-play .character-rig .char-head,.page-play .character-rig .char-torso,.page-play .character-rig .char-eyes,
+ .page-play .character-rig.react-happy,.page-play .character-rig.react-think,.page-play .character-rig.react-oops{animation:none!important}
+}
