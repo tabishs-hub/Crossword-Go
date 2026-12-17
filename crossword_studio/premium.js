@@ -82,6 +82,41 @@
     try { window.syncHeaderUI(); } catch (e) {}
   }
 
+  /* Persistent companion dock and optional speech */
+  const companionVoiceKey = 'cg_companion_voice_enabled';
+  const companionSizeKey = 'cg_companion_size';
+  const voiceOn = () => localStorage.getItem(companionVoiceKey) === 'true';
+  function speakCompanion(line) {
+    if (!voiceOn() || !line || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(String(line).slice(0, 220));
+    utterance.rate = 1.02; utterance.pitch = 1.08; utterance.volume = 0.9;
+    const voices = window.speechSynthesis.getVoices();
+    utterance.voice = voices.find(v => /^en(-|_)(US|GB)/i.test(v.lang)) || voices[0] || null;
+    window.speechSynthesis.speak(utterance);
+  }
+  function setVoice(enabled) {
+    localStorage.setItem(companionVoiceKey, String(!!enabled));
+    document.querySelectorAll('[data-companion-voice]').forEach(b => { b.setAttribute('aria-pressed', String(!!enabled)); b.textContent = enabled ? '🔊 Voice on' : '🔇 Voice off'; });
+    if (!enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  }
+  function setCompanionSize(size) {
+    const safeSize = ['compact','large','xl'].includes(size) ? size : 'large';
+    localStorage.setItem(companionSizeKey, safeSize); document.body.dataset.companionSize = safeSize;
+    document.querySelectorAll('[data-companion-size]').forEach(s => s.value = safeSize);
+  }
+  if ($('.page-play .character-panel')) {
+    const panel = $('.page-play .character-panel');
+    const dock = document.createElement('aside'); dock.className = 'companion-dock'; dock.setAttribute('aria-label', 'Your crossword companion');
+    const tools = document.createElement('div'); tools.className = 'companion-dock-tools';
+    tools.innerHTML = '<span class="companion-live">YOUR COMPANION</span><button type="button" data-companion-voice aria-pressed="false">🔇 Voice off</button>';
+    dock.appendChild(panel); dock.appendChild(tools); document.body.appendChild(dock);
+    tools.querySelector('[data-companion-voice]').addEventListener('click', () => { const next = !voiceOn(); setVoice(next); if (next) speakCompanion('I am here. Let us solve this crossword together!'); });
+    setVoice(voiceOn()); setCompanionSize(localStorage.getItem(companionSizeKey) || 'large');
+    const originalRefresh = window.refreshCharacterUI;
+    if (typeof originalRefresh === 'function') window.refreshCharacterUI = refreshCharacterUI = function(line, mood) { const result = originalRefresh.apply(this, arguments); if (line) speakCompanion(line); return result; };
+  }
+  document.querySelectorAll('[data-companion-size]').forEach(s => { s.addEventListener('change', () => setCompanionSize(s.value)); s.value = localStorage.getItem(companionSizeKey) || 'large'; });
   /* ---------- play page ---------- */
   if ($('.game-hud')) {
     const hud = $('.game-hud');
@@ -100,7 +135,7 @@
     if (dirLabel) { dirLabel.style.display = 'none'; dir.appendChild(dirLabel); }
     hud.appendChild(dir);
     hud.appendChild(mk('hud-hint', I.bulb, 'Hint', 'showWordHint'));
-    const more = document.createElement('button'); more.setAttribute('aria-label', 'More'); more.innerHTML = I.more; hud.appendChild(more);
+    const more = document.createElement('button'); more.setAttribute('aria-label', 'Options'); more.title = 'Options'; more.innerHTML = I.more; hud.appendChild(more);
     const menu = document.createElement('div'); menu.className = 'hud-menu';
     const mi = (icon, label, fn, confirmMsg) => { const b = document.createElement('button'); b.innerHTML = icon + '<span>' + label + '</span>'; b.addEventListener('click', () => { menu.classList.remove('open'); if (confirmMsg && !confirm(confirmMsg)) return; call(fn)(); }); return b; };
     menu.append(mi(I.sparkle, 'Reveal letter', 'revealLetter'), mi(I.check, 'Check word', 'checkWord'), mi(I.flag, 'Finish puzzle', 'checkAll', 'Check the whole puzzle now?'), mi(I.trash, 'Clear grid', 'clearGrid', 'Clear every letter?'));
