@@ -562,6 +562,8 @@ const store = {
   playerAvatar: "🧩",
   playerBio: "",
   playerPhoto: "",
+  playerCover: "",
+  totalPlaySeconds: 0,
   xp: 0,
   playerStats: {
     wordsSolved: 0,
@@ -609,6 +611,8 @@ try {
     if (typeof store.playerAvatar !== "string") store.playerAvatar = "🧩";
     if (typeof store.playerBio !== "string") store.playerBio = "";
     if (typeof store.playerPhoto !== "string") store.playerPhoto = "";
+    if (typeof store.playerCover !== "string") store.playerCover = "";
+    if (!Number.isFinite(store.totalPlaySeconds)) store.totalPlaySeconds = 0;
     if (!Number.isFinite(store.xp) || store.xp < 0) store.xp = 0;
     if (store.lastStreakDate && store.streak > 0) {
       const gap = dayDiffUTC(store.lastStreakDate, getTodayKey());
@@ -864,6 +868,7 @@ async function savePlayerProfile() {
   const avatarInput = document.getElementById("profile-avatar");
   const bioInput = document.getElementById("profile-bio");
   const photoInput = document.getElementById("profile-photo");
+  const coverInput = document.getElementById("profile-cover-photo");
   if (nameInput) store.playerName = nameInput.value.trim().replace(/\s+/g, " ").slice(0, 18) || "Puzzle Explorer";
   if (avatarInput) store.playerAvatar = avatarInput.value;
   if (bioInput) store.playerBio = bioInput.value.trim().slice(0, 160);
@@ -877,9 +882,15 @@ async function savePlayerProfile() {
     try { store.playerPhoto = await resizeProfilePhoto(file); }
     catch (_) { if (feedback) feedback.textContent = "That image could not be processed. Try another one."; return; }
   }
+  if (coverInput && coverInput.files && coverInput.files[0]) {
+    const file = coverInput.files[0];
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) { if (feedback) feedback.textContent = "Choose a PNG, JPG or WebP cover smaller than 8 MB."; return; }
+    try { store.playerCover = await resizeProfilePhoto(file); } catch (_) { if (feedback) feedback.textContent = "That cover image could not be processed."; return; }
+  }
   saveStore();
   renderProfilePage();
   if (photoInput) photoInput.value = "";
+  if (coverInput) coverInput.value = "";
   if (feedback) feedback.textContent = "Profile saved on this device.";
 }
 
@@ -935,6 +946,12 @@ function renderProfilePage() {
   const nameInput = document.getElementById("profile-name");
   const avatarInput = document.getElementById("profile-avatar");
   const bioInput = document.getElementById("profile-bio");
+  const coverPreview = document.getElementById("profile-cover-preview");
+  const avatarPreview = document.getElementById("profile-display-avatar");
+  if (coverPreview && store.playerCover) coverPreview.style.backgroundImage = 'url("' + store.playerCover + '")';
+  if (avatarPreview) { avatarPreview.innerHTML = ""; if (store.playerPhoto) { const img = document.createElement("img"); img.src = store.playerPhoto; img.alt = "Profile picture"; avatarPreview.appendChild(img); } else avatarPreview.textContent = store.playerAvatar || "🧩"; }
+  const played = document.getElementById("profile-time-played");
+  if (played) { const h=Math.floor(store.totalPlaySeconds/3600),m=Math.floor((store.totalPlaySeconds%3600)/60); played.textContent = h ? h+"h "+m+"m" : m+" min"; }
   if (nameInput) nameInput.value = store.playerName;
   if (avatarInput) avatarInput.value = store.playerAvatar;
   if (bioInput) bioInput.value = store.playerBio || "";
@@ -2152,3 +2169,6 @@ function initDailyAndBuilderPage() {
 }
 
 window.addEventListener("load", () => { initVerifiedPuzzleCatalog(); });
+
+// Visible-tab play-time tracking, stored locally on this device.
+(function trackPlayTime(){if(window.__cgPlayTimeTracker)return;window.__cgPlayTimeTracker=true;let last=Date.now();const flush=()=>{const now=Date.now();if(!document.hidden)store.totalPlaySeconds=(store.totalPlaySeconds||0)+Math.max(0,Math.min(90,Math.floor((now-last)/1000)));last=now;saveStore();const out=document.getElementById("profile-time-played");if(out){const h=Math.floor(store.totalPlaySeconds/3600),m=Math.floor((store.totalPlaySeconds%3600)/60);out.textContent=h?h+"h "+m+"m":m+" min;}};setInterval(flush,30000);document.addEventListener("visibilitychange",()=>{flush();last=Date.now();});window.addEventListener("pagehide",flush);})();
