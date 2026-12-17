@@ -327,7 +327,11 @@ function buildFreshGeneratedLevel(topic = "all", difficulty = "mixed") {
       (difficulty === "medium" && length >= 5 && length <= 7) ||
       (difficulty === "hard" && length >= 7 && length <= 10);
   };
-  const allWords = shuffledWordBank(`${Date.now()}-${Math.random()}-${topic}-${difficulty}`);
+  if (!store.playerSeed) {
+    store.playerSeed = `player_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+    saveStore();
+  }
+  const allWords = shuffledWordBank(`${store.playerSeed}-${Date.now()}-${Math.random()}-${topic}-${difficulty}`);
   const pool = allWords.filter(([word, clue, category]) =>
     (topic === "all" || category === topic || (topic === "nature" && category === "geography")) && matchesDifficulty(word)
   );
@@ -841,6 +845,7 @@ function recordWordSolved(level, word) {
   store.wordRewards.push(rewardKey);
   store.playerStats.wordsSolved += 1;
   awardXP(10, "Keep solving!");
+  awardRankPoints(1, "Word solved");
   return true;
 }
 
