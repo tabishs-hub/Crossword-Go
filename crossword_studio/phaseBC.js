@@ -228,8 +228,14 @@
   const startVerifiedAttempt = (puzzleId) => verifiedPuzzleAction({action:"start",puzzle_id:puzzleId});
   const recordVerifiedHint = (attemptId) => verifiedPuzzleAction({action:"hint",attempt_id:attemptId});
   const submitVerifiedAttempt = (attemptId,answers) => verifiedPuzzleAction({action:"submit",attempt_id:attemptId,answers});
+  const listPublishedPuzzles = async () => {
+    if (!supabaseClient) return [];
+    const { data, error } = await supabaseClient.from("puzzles").select("id,slug,title,category,difficulty,grid").eq("published", true).order("created_at", {ascending:true});
+    if (error) throw new Error(error.message || "Published puzzle catalogue unavailable.");
+    return Array.isArray(data) ? data : [];
+  };
   window.CrosswordGoCloud={
     get client(){return supabaseClient;},sync:syncCloud,track:addEvent,
-    startVerifiedAttempt,recordVerifiedHint,submitVerifiedAttempt
+    startVerifiedAttempt,recordVerifiedHint,submitVerifiedAttempt,listPublishedPuzzles
   };
 })();
