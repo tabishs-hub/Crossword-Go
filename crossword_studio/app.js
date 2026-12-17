@@ -560,6 +560,8 @@ const store = {
   levelState: {},
   playerName: "Puzzle Explorer",
   playerAvatar: "🧩",
+  playerBio: "",
+  playerPhoto: "",
   xp: 0,
   playerStats: {
     wordsSolved: 0,
@@ -605,6 +607,8 @@ try {
     if (store.dailyQuestDate !== getTodayKey()) { store.dailyQuestDate = getTodayKey(); store.dailyQuestProgress = { words: 0, puzzle: 0, daily: 0 }; store.dailyQuestClaims = []; }
     if (typeof store.playerName !== "string" || !store.playerName.trim()) store.playerName = "Puzzle Explorer";
     if (typeof store.playerAvatar !== "string") store.playerAvatar = "🧩";
+    if (typeof store.playerBio !== "string") store.playerBio = "";
+    if (typeof store.playerPhoto !== "string") store.playerPhoto = "";
     if (!Number.isFinite(store.xp) || store.xp < 0) store.xp = 0;
     if (store.lastStreakDate && store.streak > 0) {
       const gap = dayDiffUTC(store.lastStreakDate, getTodayKey());
@@ -855,18 +859,48 @@ function recordCoinEarning(amount) {
   store.playerStats.totalCoinsEarned += Math.max(0, amount);
 }
 
-function savePlayerProfile() {
+async function savePlayerProfile() {
   const nameInput = document.getElementById("profile-name");
   const avatarInput = document.getElementById("profile-avatar");
-  if (nameInput) {
-    const name = nameInput.value.trim().replace(/\s+/g, " ").slice(0, 18);
-    store.playerName = name || "Puzzle Explorer";
-  }
+  const bioInput = document.getElementById("profile-bio");
+  const photoInput = document.getElementById("profile-photo");
+  if (nameInput) store.playerName = nameInput.value.trim().replace(/\s+/g, " ").slice(0, 18) || "Puzzle Explorer";
   if (avatarInput) store.playerAvatar = avatarInput.value;
+  if (bioInput) store.playerBio = bioInput.value.trim().slice(0, 160);
+  const feedback = document.getElementById("profile-feedback");
+  if (photoInput && photoInput.files && photoInput.files[0]) {
+    const file = photoInput.files[0];
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 8 * 1024 * 1024) {
+      if (feedback) feedback.textContent = "Choose a PNG, JPG or WebP image smaller than 8 MB.";
+      return;
+    }
+    try { store.playerPhoto = await resizeProfilePhoto(file); }
+    catch (_) { if (feedback) feedback.textContent = "That image could not be processed. Try another one."; return; }
+  }
   saveStore();
   renderProfilePage();
-  const feedback = document.getElementById("profile-feedback");
+  if (photoInput) photoInput.value = "";
   if (feedback) feedback.textContent = "Profile saved on this device.";
+}
+
+function resizeProfilePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas"), max = 320;
+        const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL("image/webp", 0.78);
+        URL.revokeObjectURL(url); resolve(data);
+      } catch (e) { URL.revokeObjectURL(url); reject(e); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Invalid image")); };
+    img.src = url;
+  });
 }
 
 function renderProfilePage() {
@@ -881,7 +915,7 @@ function renderProfilePage() {
   const bar = document.getElementById("profile-xp-bar");
   const stats = store.playerStats;
   if (name) name.textContent = store.playerName;
-  if (avatar) avatar.textContent = store.playerAvatar;
+  if (avatar) { if (store.playerPhoto) { avatar.replaceChildren(); const img = document.createElement("img"); img.src = store.playerPhoto; img.alt = "Profile picture"; avatar.appendChild(img); } else avatar.textContent = store.playerAvatar; }\n  const bioDisplay = document.getElementById("profile-display-bio");\n  if (bioDisplay) bioDisplay.textContent = store.playerBio || "Add a short bio to introduce yourself.";
   if (level) level.textContent = `Level ${progress.level}`;
   if (xp) xp.textContent = `${progress.current} / ${progress.needed} XP`;
   if (bar) bar.style.width = `${Math.min(100, progress.current / progress.needed * 100)}%`;
