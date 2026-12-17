@@ -918,7 +918,7 @@ function renderProfilePage() {
   syncHeaderUI();
   renderRankPanel();
   const name = document.getElementById("profile-display-name");
-  if (!name) return;
+
   const progress = getLevelProgress();
   const avatar = document.getElementById("profile-display-avatar");
   const level = document.getElementById("profile-level");
