@@ -31,7 +31,7 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
 
   const isNavigation = req.mode === "navigate";
-  const isAppCode = /\\.(?:js|css)$/i.test(url.pathname);
+  const isAppCode = /\.(?:js|css)$/i.test(url.pathname);
 
   // Always prefer the deployed version of pages and app code.
   // Fall back to the last cached copy only when the network is unavailable.
