@@ -106,11 +106,9 @@
   function getCharacterVoiceKey() {
     return voiceChoicePrefix + String(currentCompanion()?.id || 'default');
   }
-  function preferredVoicePool(voices, gender) {
+  function preferredVoicePool(voices) {
     const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang || ''));
-    const pool = english.length ? english : voices;
-    const preferred = pool.filter(v => voiceGenderPatterns[gender].test(v.name || '') || voiceGenderPatterns[gender].test(v.voiceURI || ''));
-    return preferred.length ? preferred : pool;
+    return english.length ? english : voices;
   }
   function selectedCompanionVoice() {
     if (!availableCompanionVoices.length) return null;
@@ -119,8 +117,8 @@
       const match = availableCompanionVoices.find(v => v.voiceURI === saved);
       if (match) return match;
     }
-    const pool = preferredVoicePool(availableCompanionVoices, getCompanionGender());
-    return pool[getCharacterVoiceIndex() % pool.length] || pool[0] || null;
+    const pool = preferredVoicePool(availableCompanionVoices);
+    return pool[(getCharacterVoiceIndex() * 3) % pool.length] || pool[0] || null;
   }
   function refreshVoicePicker() {
     const picker = document.querySelector('[data-companion-voice-select]');
@@ -168,9 +166,9 @@
     const gender = getCompanionGender();
     const selectedVoice = selectedCompanionVoice();
     if (selectedVoice) utterance.voice = selectedVoice;
-    const pitchProfiles = [0.78, 0.88, 0.98, 1.08, 1.18, 1.28];
-    const rateProfiles = [0.91, 0.96, 1.02, 1.07, 1.12];
-    utterance.pitch = pitchProfiles[index % pitchProfiles.length] * (gender === 'female' ? 1.02 : 0.96);
+    const pitchProfiles = [0.62, 0.76, 0.9, 1.04, 1.18, 1.34, 1.48, 0.84, 1.26, 0.7];
+    const rateProfiles = [0.82, 0.9, 0.98, 1.06, 1.14, 0.94, 1.1, 0.86, 1.02, 1.18];
+    utterance.pitch = Math.max(0.5, Math.min(2, pitchProfiles[index % pitchProfiles.length] * (gender === 'female' ? 1.04 : 0.94)));
     utterance.rate = rateProfiles[index % rateProfiles.length];
     utterance.volume = 1;
     synth.speak(utterance);
