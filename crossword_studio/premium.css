@@ -320,3 +320,24 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
 @media(prefers-reduced-motion:reduce){
   .page-play .companion-dock *{animation:none!important;transition:none!important}
 }
+
+
+/* AI companion chat panel */
+.page-play .companion-dock .cg-ai-chat{width:100%;display:flex;flex-direction:column;gap:6px}
+.page-play .companion-dock .cg-ai-toggle{width:100%;border:0;border-radius:12px;padding:9px;background:var(--tk-acc);color:var(--tk-onacc);font:900 .78rem var(--pf-body);cursor:pointer}
+.page-play .companion-dock .cg-ai-body{display:flex;flex-direction:column;gap:7px;min-height:0}
+.page-play .companion-dock .cg-ai-body[hidden]{display:none}
+.page-play .companion-dock .cg-ai-messages{max-height:180px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.page-play .companion-dock .cg-ai-message,.page-play .companion-dock .cg-ai-welcome{margin:0;padding:7px 9px;border-radius:11px;background:var(--tk-card2);color:var(--p-ink);font-size:.74rem;line-height:1.3;overflow-wrap:anywhere}
+.page-play .companion-dock .cg-ai-message.user{align-self:flex-end;background:var(--tk-acc);color:var(--tk-onacc);max-width:90%}
+.page-play .companion-dock .cg-ai-message.companion{align-self:flex-start;max-width:96%}
+.page-play .companion-dock .cg-ai-form{display:flex;gap:5px}
+.page-play .companion-dock .cg-ai-input{min-width:0;width:100%;padding:8px!important;border-radius:10px!important;font-size:.72rem}
+.page-play .companion-dock .cg-ai-form button{border:0;border-radius:10px;padding:0 10px;background:var(--p-green-d);color:#fff;font-size:.72rem;font-weight:900}
+.page-play .companion-dock .cg-ai-status{margin:0;font-size:.66rem;color:var(--p-ink-soft)}
+.page-play .companion-dock.cg-ai-speaking{box-shadow:0 0 0 3px var(--tk-acc),0 12px 36px rgba(20,30,70,.28)}
+@media(max-width:700px){
+ .page-play .companion-dock .cg-ai-messages{max-height:130px}
+ .page-play .companion-dock .cg-ai-toggle{font-size:.68rem;padding:7px}
+ .page-play .companion-dock .cg-ai-input{font-size:.68rem}
+}
