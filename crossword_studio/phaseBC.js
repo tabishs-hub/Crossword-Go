@@ -20,7 +20,7 @@
   const supaConfig = window.CROSSWORD_SUPABASE_CONFIG || {};
   let supabaseClient = null;
   if (supaConfig.url && supaConfig.anonKey && window.supabase?.createClient) {
-    supabaseClient = window.supabase.createClient(supaConfig.url, supaConfig.anonKey);
+    supabaseClient = window.supabase.createClient(supaConfig.url, supaConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
   }
 
   function onboarding() {
@@ -83,67 +83,107 @@
     if ($("cg-bond-message")) $("cg-bond-message").textContent = level > 1 ? "Your companion is getting closer to you!" : "Complete puzzles to grow your friendship.";
   }
   function authPanel() {
-    addPanel("cg-cloud-account", `<div class="panel-head"><h2>Account & Cloud Save</h2><span class="pill-badge" id="cg-cloud-status">Local mode</span></div>
+    addPanel("cg-cloud-account", `<div class="panel-head"><h2>Account & Cloud Save</h2><span class="pill-badge" id="cg-cloud-status">Checking…</span></div>
       <p class="muted-copy">Create an account or sign in. Email accounts must confirm their address before cloud rewards are enabled.</p>
-      <label class="field-label" for="cg-email">Email address</label><input class="text-input" id="cg-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <label class="field-label" for="cg-email">Email address</label><input class="text-input" id="cg-email" type="email" placeholder="you@example.com" autocomplete="email" required>
       <label class="field-label" for="cg-password">Password</label><input class="text-input" id="cg-password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
-      <div class="cg-inline-actions"><button id="cg-signup" class="primary">Create account</button><button id="cg-login" class="cg-secondary">Sign in</button></div>
-      <div class="cg-inline-actions"><button id="cg-resend" class="cg-secondary">Resend confirmation</button><button id="cg-reset" class="cg-secondary">Forgot password?</button></div>
-      <div class="cg-inline-actions"><button id="cg-magic-link" class="cg-secondary">Email magic link</button><button id="cg-google" class="cg-secondary">Continue with Google</button></div>
-      <div class="cg-inline-actions"><button id="cg-signout" class="cg-secondary" hidden>Sign out</button><button id="cg-guest" class="cg-secondary">Continue as guest</button></div>
-      <p id="cg-auth-feedback" class="feedback-note" aria-live="polite"></p>
-      <small class="muted-copy">Guest progress stays on this device. Confirmed accounts can use cloud features.</small>`, "main");
+      <div class="cg-inline-actions"><button id="cg-signup" class="primary" type="button">Create account</button><button id="cg-login" class="cg-secondary" type="button">Sign in</button></div>
+      <div class="cg-inline-actions"><button id="cg-resend" class="cg-secondary" type="button">Resend confirmation</button><button id="cg-reset" class="cg-secondary" type="button">Forgot password?</button></div>
+      <div class="cg-inline-actions"><button id="cg-magic-link" class="cg-secondary" type="button">Email magic link</button><button id="cg-google" class="cg-secondary" type="button">Continue with Google</button></div>
+      <div class="cg-inline-actions"><button id="cg-signout" class="cg-secondary" type="button" hidden>Sign out</button><button id="cg-guest" class="cg-secondary" type="button">Continue as guest</button></div>
+      <div id="cg-recovery-panel" hidden><label class="field-label" for="cg-new-password">New password</label><input class="text-input" id="cg-new-password" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button id="cg-save-password" class="primary" type="button">Save new password</button></div>
+      <p id="cg-auth-feedback" class="feedback-note" aria-live="polite" role="status"></p>
+      <small class="muted-copy">Your sign-in session is saved in this browser. Guest progress stays on this device; cloud rewards require a confirmed account.</small>`, "main");
     const status=$("cg-cloud-status"), feedback=$("cg-auth-feedback");
     const email=()=> $("cg-email").value.trim().toLowerCase();
     const password=()=> $("cg-password").value;
-    const showAuth=async(message="")=>{
-      if(!supabaseClient){status.textContent="Not configured";feedback.textContent="Supabase connection is missing.";return;}
-      const {data:{session}}=await supabaseClient.auth.getSession();
-      if(!session){status.textContent="Signed out";$("cg-signout").hidden=true;if(message)feedback.textContent=message;return;}
-      const user=session.user, confirmed=!!(user.email_confirmed_at||user.confirmed_at||user.app_metadata?.provider==="google");
-      status.textContent=confirmed?"Verified account":"Email not verified";
-      $("cg-signout").hidden=false;
-      feedback.textContent=confirmed?("Verified as "+(user.email||"your account")+". Cloud features are available."):("Confirmation is still required for "+(user.email||"this account")+". Check your inbox or resend the email.");
-      if(confirmed) syncCloud();
+    const recovery=$("cg-recovery-panel");
+    const setBusy=(ids,busy)=>ids.forEach(id=>{const b=$(id);if(b){b.disabled=busy;b.dataset.busy=busy?"1":"";}});
+    const run=async(ids,action)=>{
+      setBusy(ids,true);
+      try { await action(); }
+      catch(e){ feedback.textContent=e?.message||"Something went wrong. Please try again."; }
+      finally { setBusy(ids,false); }
     };
-    if(!supabaseClient){status.textContent="Not configured";feedback.textContent="Authentication is unavailable until Supabase is configured.";return;}
-    showAuth();
-    supabaseClient.auth.onAuthStateChange((_event,session)=>{
-      if(session) showAuth(); else {status.textContent="Signed out";$("cg-signout").hidden=true;}
+    const showAuth=async(message)=>{
+      const {data,error}=await supabaseClient.auth.getSession();
+      if(error) throw error;
+      const session=data?.session;
+      if(!session){
+        status.textContent="Signed out"; $("cg-signout").hidden=true;
+        if(message) feedback.textContent=message;
+        return;
+      }
+      const user=session.user;
+      const confirmed=!!(user.email_confirmed_at||user.confirmed_at||user.app_metadata?.provider==="google");
+      status.textContent=confirmed?"Signed in · verified":"Signed in · verify email";
+      $("cg-signout").hidden=false;
+      feedback.textContent=confirmed?("Signed in as "+(user.email||"your account")+". Session saved in this browser."):("Signed in, but email confirmation is still required for cloud rewards. Check your inbox or resend confirmation.");
+      if(confirmed) await syncCloud();
+    };
+    if(!supabaseClient){status.textContent="Connection unavailable";feedback.textContent="Supabase did not load. Refresh the page and try again.";return;}
+    run([],()=>showAuth(""));
+
+    supabaseClient.auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"){recovery.hidden=false;feedback.textContent="Choose a new password, then save it.";}
+      if(session){status.textContent="Signed in";$("cg-signout").hidden=false;}
+      else {status.textContent="Signed out";$("cg-signout").hidden=true;}
+      if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED") window.setTimeout(()=>showAuth().catch(e=>{feedback.textContent=e.message;}),0);
     });
-    $("cg-guest").onclick=()=>{feedback.textContent="Guest mode is active. Progress stays on this device.";};
-    $("cg-signup").onclick=async()=>{
+
+    $("cg-guest").onclick=()=>{feedback.textContent="Guest mode is active. Your existing local progress remains on this device.";};
+    $("cg-signup").onclick=()=>run(["cg-signup","cg-login"],async()=>{
       if(!email()||password().length<8){feedback.textContent="Enter a valid email and a password with at least 8 characters.";return;}
       const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/account.html"}});
-      feedback.textContent=error?error.message:(data.session?"Account created.":"Account created. Check your inbox and confirm your email before signing in.");
-      showAuth(feedback.textContent);
-    };
-    $("cg-login").onclick=async()=>{
+      if(error) throw error;
+      feedback.textContent=data.session?"Account created and signed in.":"Account created. Check your inbox and confirm your email before signing in.";
+      await showAuth(feedback.textContent);
+    });
+    $("cg-login").onclick=()=>run(["cg-signup","cg-login"],async()=>{
       if(!email()||!password()){feedback.textContent="Enter your email and password.";return;}
       const {data,error}=await supabaseClient.auth.signInWithPassword({email:email(),password:password()});
-      if(error){feedback.textContent=/email not confirmed/i.test(error.message)?"Your email is not confirmed. Use Resend confirmation.":error.message;return;}
-      await showAuth("Signed in.");
-    };
-    $("cg-resend").onclick=async()=>{
+      if(error) throw error;
+      if(!data.session) throw new Error("Sign-in returned no session. Try again.");
+      await showAuth("Signed in. Your session is saved in this browser.");
+    });
+    $("cg-resend").onclick=()=>run(["cg-resend"],async()=>{
       if(!email()){feedback.textContent="Enter the email address you registered with.";return;}
       const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
-      feedback.textContent=error?error.message:"If the account needs confirmation, a new email has been sent. Check spam too.";
-    };
-    $("cg-reset").onclick=async()=>{
+      if(error) throw error;
+      feedback.textContent="If the account needs confirmation, a new email has been sent. Check spam too.";
+    });
+    $("cg-reset").onclick=()=>run(["cg-reset"],async()=>{
       if(!email()){feedback.textContent="Enter your account email first.";return;}
       const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/account.html"});
-      feedback.textContent=error?error.message:"If an account exists for that address, a password-reset email has been sent.";
-    };
-    $("cg-magic-link").onclick=async()=>{
+      if(error) throw error;
+      feedback.textContent="If an account exists for that address, a password-reset email has been sent. Open it on this device.";
+    });
+    $("cg-magic-link").onclick=()=>run(["cg-magic-link"],async()=>{
       if(!email()){feedback.textContent="Enter your email address.";return;}
       const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
-      feedback.textContent=error?error.message:"If the address is eligible, a sign-in link has been sent.";
-    };
-    $("cg-google").onclick=async()=>{
-      const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/account.html"}});
-      if(error)feedback.textContent=error.message;
-    };
-    $("cg-signout").onclick=async()=>{const {error}=await supabaseClient.auth.signOut();feedback.textContent=error?error.message:"Signed out.";showAuth();};
+      if(error) throw error;
+      feedback.textContent="If the address is eligible, a sign-in link has been sent. Open it on this device.";
+    });
+    $("cg-google").onclick=()=>run(["cg-google"],async()=>{
+      const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/account.html",queryParams:{access_type:"offline",prompt:"select_account"}}});
+      if(error) throw error;
+      if(data?.url) location.assign(data.url);
+    });
+    $("cg-save-password").onclick=()=>run(["cg-save-password"],async()=>{
+      const next=$("cg-new-password").value;
+      if(next.length<8){feedback.textContent="Choose a password with at least 8 characters.";return;}
+      const {error}=await supabaseClient.auth.updateUser({password:next});
+      if(error) throw error;
+      recovery.hidden=true; $("cg-new-password").value="";
+      feedback.textContent="Password updated successfully. You are signed in.";
+      await showAuth();
+    });
+    $("cg-signout").onclick=()=>run(["cg-signout"],async()=>{
+      const {error}=await supabaseClient.auth.signOut();
+      if(error) throw error;
+      feedback.textContent="Signed out. Your local game progress has not been deleted.";
+      await showAuth();
+    });
   }
   async function syncCloud() {
     const st=storeRef(); if (!supabaseClient || !st) return;
