@@ -134,7 +134,7 @@
     $("cg-guest").onclick=()=>{feedback.textContent="Guest mode is active. Your existing local progress remains on this device.";};
     $("cg-signup").onclick=()=>run(["cg-signup","cg-login"],async()=>{
       if(!email()||password().length<8){feedback.textContent="Enter a valid email and a password with at least 8 characters.";return;}
-      const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/account.html"}});
+      const {data,error}=await supabaseClient.auth.signUp({email:email(),password:password(),options:{emailRedirectTo:location.origin+"/login.html"}});
       if(error) throw error;
       feedback.textContent=data.session?"Account created and signed in.":"Account created. Check your inbox and confirm your email before signing in.";
       await showAuth(feedback.textContent);
@@ -148,24 +148,24 @@
     });
     $("cg-resend").onclick=()=>run(["cg-resend"],async()=>{
       if(!email()){feedback.textContent="Enter the email address you registered with.";return;}
-      const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
+      const {error}=await supabaseClient.auth.resend({type:"signup",email:email(),options:{emailRedirectTo:location.origin+"/login.html"}});
       if(error) throw error;
       feedback.textContent="If the account needs confirmation, a new email has been sent. Check spam too.";
     });
     $("cg-reset").onclick=()=>run(["cg-reset"],async()=>{
       if(!email()){feedback.textContent="Enter your account email first.";return;}
-      const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/account.html"});
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email(),{redirectTo:location.origin+"/login.html"});
       if(error) throw error;
       feedback.textContent="If an account exists for that address, a password-reset email has been sent. Open it on this device.";
     });
     $("cg-magic-link").onclick=()=>run(["cg-magic-link"],async()=>{
       if(!email()){feedback.textContent="Enter your email address.";return;}
-      const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/account.html"}});
+      const {error}=await supabaseClient.auth.signInWithOtp({email:email(),options:{emailRedirectTo:location.origin+"/login.html"}});
       if(error) throw error;
       feedback.textContent="If the address is eligible, a sign-in link has been sent. Open it on this device.";
     });
     $("cg-google").onclick=()=>run(["cg-google"],async()=>{
-      const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/account.html",queryParams:{access_type:"offline",prompt:"select_account"}}});
+      const {data,error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/login.html",queryParams:{access_type:"offline",prompt:"select_account"}}});
       if(error){
         if(/missing OAuth secret|unsupported provider/i.test(error.message||"")) throw new Error("Google sign-in is not configured on the Supabase server yet. Add the Google OAuth Client ID and Client Secret in Supabase → Authentication → Sign In / Providers → Google, then retry.");
         throw error;
@@ -191,7 +191,7 @@
   async function syncCloud() {
     const st=storeRef(); if (!supabaseClient) return;
     const {data:{user}}=await supabaseClient.auth.getUser(); if(!user || !(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider==="google")) return;
-    const profile={id:user.id,display_name:st.playerName||"Puzzle Explorer",avatar:st.playerAvatar||"🧩"};
+    const profile={id:user.id,display_name:st?.playerName||"Puzzle Explorer",avatar:st?.playerAvatar||"🧩"};
     const {error:pErr}=await supabaseClient.from("profiles").upsert(profile);
     if(pErr) { console.warn(pErr); return; }
     // Client may only read its own progress. Reward writes are exclusively server-side.
@@ -295,7 +295,7 @@
     if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") companionPanel();
-    if(path==="account.html") authPanel();
+    if(path==="login.html") authPanel();
     bindCompletion();
     addEvent("install_or_visit",{page:path||"home"});
   }
@@ -305,7 +305,7 @@
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) throw new Error("Sign in with a verified account first.");
     const { data, error } = await supabaseClient.functions.invoke("submit-puzzle", { body });
-    if (error) throw new Error(error.message || "Puzzle verification request failed.");
+    if (error) { const detail = error.context?.body?.error || error.message || "Puzzle verification request failed."; throw new Error(detail); }
     if (data?.error) throw new Error(data.error);
     return data;
   }
