@@ -23,3 +23,10 @@
 .cg-leaderboard-row strong{font-variant-numeric:tabular-nums;opacity:.8}
 .cg-leaderboard-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .cg-leaderboard-row b{font-size:.88rem;white-space:nowrap}
+
+/* Account verification controls */
+#cg-cloud-account .field-label{display:block;margin:12px 0 6px;font-weight:600}
+#cg-cloud-account .text-input{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--border-color,#cbd5e1);border-radius:12px;background:var(--surface-soft,transparent);color:inherit}
+#cg-cloud-account button:disabled{opacity:.55;cursor:not-allowed}
+#cg-cloud-account .cg-inline-actions{align-items:center}
+#cg-cloud-account [hidden]{display:none!important}
