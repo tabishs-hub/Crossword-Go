@@ -206,10 +206,50 @@
     refresh.onclick = load;
     await load();
   }
+  async function cloudQuestPanel() {
+    const panel = addPanel("cg-cloud-quests", `
+      <div class="panel-head"><h2>☁️ Verified Daily Quests</h2><span class="pill-badge">Server rewards</span></div>
+      <p class="muted-copy">Complete published cloud crosswords to earn account-wide coins, XP and rank points. Progress resets at UTC midnight.</p>
+      <p id="cg-cloud-quest-status" class="feedback-note" aria-live="polite">Checking account…</p>
+      <div id="cg-cloud-quest-list" class="cg-cloud-quest-list"></div>
+      <button id="cg-cloud-quest-refresh" class="cg-secondary" type="button">Refresh quests</button>`, "main");
+    if (!panel || !supabaseClient) return;
+    const status=$("cg-cloud-quest-status"), list=$("cg-cloud-quest-list");
+    const load=async()=>{
+      status.textContent="Loading verified quests…"; list.replaceChildren();
+      const {data:{session}}=await supabaseClient.auth.getSession();
+      if(!session){status.textContent="Sign in with a verified account to unlock server-backed quests. Your local practice quests remain available.";return;}
+      const {data,error}=await supabaseClient.functions.invoke("submit-puzzle",{body:{action:"get_quests"}});
+      if(error||data?.error){status.textContent="Cloud quests are temporarily unavailable.";return;}
+      (data.quests||[]).forEach(q=>{
+        const card=document.createElement("article"); card.className="cg-cloud-quest";
+        const heading=document.createElement("h3"); heading.textContent=q.title;
+        const desc=document.createElement("p"); desc.textContent=q.description;
+        const track=document.createElement("div"); track.className="cg-cloud-quest-track";
+        const fill=document.createElement("span"); fill.style.width=Math.min(100,(q.progress/q.target)*100)+"%"; track.append(fill);
+        const meta=document.createElement("small"); meta.textContent=q.progress+"/"+q.target+" · "+q.coins+" coins · "+q.rank_points+" RP";
+        const claim=document.createElement("button"); claim.type="button"; claim.className="primary";
+        claim.textContent=q.claimed?"Claimed":q.progress>=q.target?"Claim reward":"In progress";
+        claim.disabled=q.claimed||q.progress<q.target;
+        claim.addEventListener("click",async()=>{
+          claim.disabled=true; claim.textContent="Claiming…";
+          const {data:result,error:claimError}=await supabaseClient.functions.invoke("submit-puzzle",{body:{action:"claim_quest",quest_id:q.id}});
+          if(claimError||result?.error){status.textContent="Reward claim failed. Refresh and try again.";claim.disabled=false;claim.textContent="Claim reward";return;}
+          status.textContent=result?.duplicate?"This reward was already claimed.":"Reward added to your cloud account.";
+          await load();
+        });
+        card.append(heading,desc,track,meta,claim); list.append(card);
+      });
+      status.textContent="Verified progress · "+(data.date||"Today")+" (UTC). Rewards are stored on your account.";
+    };
+    $("cg-cloud-quest-refresh").addEventListener("click",load);
+    await load();
+    supabaseClient.auth.onAuthStateChange(()=>{load();});
+  }
   function init() {
     const path=location.pathname.split("/").pop();
     if(path==="index.html" || path==="") onboarding();
-    if(path==="daily.html") { dailyExtras(); leaderboardPanel(); }
+    if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") { companionPanel(); authPanel(); }
     bindCompletion();
