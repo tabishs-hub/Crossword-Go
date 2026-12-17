@@ -131,3 +131,22 @@ body.theme-midnight{--tk-del:#5a2c45;--tk-hl:#4a5eb0;--tk-hlsh:#1f2a5c}
 .theme-picker .swatch{width:100%;min-width:64px;height:44px;border-radius:12px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
 .theme-picker button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px}
 .theme-picker button b,.theme-picker button small{text-align:center}
+
+/* Final interaction palette pass: interactive states use the selected theme, not fixed blue. */
+body[class*="theme-"] .page-play .cell.active{
+  background:var(--tk-acc)!important;color:var(--tk-onacc)!important;
+  box-shadow:0 2px 0 var(--tk-accd),0 0 0 2px var(--tk-card),0 0 14px color-mix(in srgb,var(--tk-acc) 48%,transparent)!important;
+}
+body[class*="theme-"] .page-play .pattern-pill{color:var(--tk-accd)!important}
+body[class*="theme-"] .page-play .kb-key:active{background:var(--tk-hl)!important;box-shadow:0 0 0 var(--tk-btnsh)}
+body[class*="theme-"] :focus-visible{outline-color:var(--tk-acc)!important}
+body[class*="theme-"] .page-play .companion-dock.cg-ai-speaking{
+  box-shadow:0 0 0 3px var(--tk-acc),0 12px 36px rgba(20,30,70,.22)!important
+}
+body[class*="theme-"] .page-play .companion-dock.cg-ai-speaking .speech-bubble{
+  animation:cgBubbleTheme .8s ease-in-out infinite alternate
+}
+@keyframes cgBubbleTheme{
+  from{box-shadow:0 0 0 0 color-mix(in srgb,var(--tk-acc) 0%,transparent)}
+  to{box-shadow:0 0 0 3px color-mix(in srgb,var(--tk-acc) 22%,transparent)}
+}
