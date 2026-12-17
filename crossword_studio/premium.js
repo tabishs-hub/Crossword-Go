@@ -85,71 +85,114 @@
   /* Persistent companion dock and optional speech */
   const companionVoiceKey = 'cg_companion_voice_enabled';
   const companionSizeKey = 'cg_companion_size';
+  const voiceChoicePrefix = 'cg_companion_voice_for_';
   const voiceOn = () => localStorage.getItem(companionVoiceKey) === 'true';
+  function currentCompanion() {
+    try { return typeof getChar === 'function' ? getChar() : null; } catch (_) { return null; }
+  }
   function getCompanionGender() {
-    try {
-      const character = typeof getChar === 'function' ? getChar() : null;
-      return String(character?.gender || '').trim().toLowerCase() === 'female' ? 'female' : 'male';
-    } catch (_) { return 'female'; }
+    return String(currentCompanion()?.gender || '').trim().toLowerCase() === 'female' ? 'female' : 'male';
   }
   const voiceGenderPatterns = {
-    female: /\\b(female|woman|zira|samantha|ava|allison|susan|jenny|aria|libby|sonia|natasha|moira|tessa|karen|victoria|fiona|siri.*female)\\b/i,
-    male: /\\b(male|man|david|mark|guy|ryan|george|daniel|james|fred|tom|oliver|liam|siri.*male)\\b/i
+    female: /\b(female|woman|zira|samantha|ava|allison|susan|jenny|aria|libby|sonia|natasha|moira|tessa|karen|victoria|fiona)\b/i,
+    male: /\b(male|man|david|mark|guy|ryan|george|daniel|james|fred|tom|oliver|liam)\b/i
   };
   let availableCompanionVoices = [];
-  let voiceListReady = false;
   function getCharacterVoiceIndex() {
-    try {
-      const chars = Array.isArray(CHARACTERS) ? CHARACTERS : [];
-      const id = typeof getChar === 'function' ? getChar()?.id : '';
-      return Math.max(0, chars.findIndex(ch => ch.id === id));
-    } catch (_) { return 0; }
+    const chars = Array.isArray(CHARACTERS) ? CHARACTERS : [];
+    const id = currentCompanion()?.id;
+    return Math.max(0, chars.findIndex(ch => ch.id === id));
   }
-  function selectCompanionVoice(voices, gender) {
-    const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang));
+  function getCharacterVoiceKey() {
+    return voiceChoicePrefix + String(currentCompanion()?.id || 'default');
+  }
+  function preferredVoicePool(voices, gender) {
+    const english = voices.filter(v => /^en([_-]|$)/i.test(v.lang || ''));
     const pool = english.length ? english : voices;
-    if (!pool.length) return null;
     const preferred = pool.filter(v => voiceGenderPatterns[gender].test(v.name || '') || voiceGenderPatterns[gender].test(v.voiceURI || ''));
-    if (preferred.length) return preferred[getCharacterVoiceIndex() % preferred.length];
-    // Voice names are not consistently labelled by operating systems. Rotate through
-    // available voices per character instead of silently assigning the same first voice.
-    return pool[getCharacterVoiceIndex() % pool.length];
+    return preferred.length ? preferred : pool;
+  }
+  function selectedCompanionVoice() {
+    if (!availableCompanionVoices.length) return null;
+    const saved = localStorage.getItem(getCharacterVoiceKey());
+    if (saved) {
+      const match = availableCompanionVoices.find(v => v.voiceURI === saved);
+      if (match) return match;
+    }
+    const pool = preferredVoicePool(availableCompanionVoices, getCompanionGender());
+    return pool[getCharacterVoiceIndex() % pool.length] || pool[0] || null;
+  }
+  function refreshVoicePicker() {
+    const picker = document.querySelector('[data-companion-voice-select]');
+    if (!picker) return;
+    const current = localStorage.getItem(getCharacterVoiceKey()) || '';
+    picker.replaceChildren();
+    if (!availableCompanionVoices.length) {
+      const option = document.createElement('option');
+      option.value = ''; option.textContent = 'No system voices found';
+      picker.appendChild(option); picker.disabled = true; return;
+    }
+    picker.disabled = false;
+    const automatic = document.createElement('option');
+    automatic.value = ''; automatic.textContent = 'Auto voice for character';
+    picker.appendChild(automatic);
+    availableCompanionVoices.forEach(voice => {
+      const option = document.createElement('option');
+      option.value = voice.voiceURI;
+      option.textContent = voice.name + ' (' + voice.lang + ')';
+      picker.appendChild(option);
+    });
+    picker.value = current;
+    if (picker.value !== current) picker.value = '';
   }
   function speakCompanion(line) {
     if (!voiceOn() || !line || !('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
     const voices = synth.getVoices();
-    if (voices.length) {
-      availableCompanionVoices = voices;
-      voiceListReady = true;
-    }
-    if (!voiceListReady) {
+    if (voices.length) availableCompanionVoices = voices;
+    if (!availableCompanionVoices.length) {
       const retry = () => {
-        const loaded = synth.getVoices();
-        if (!loaded.length) return;
-        availableCompanionVoices = loaded;
-        voiceListReady = true;
+        availableCompanionVoices = synth.getVoices();
+        if (!availableCompanionVoices.length) return;
         synth.removeEventListener('voiceschanged', retry);
+        refreshVoicePicker();
         speakCompanion(line);
       };
       synth.addEventListener('voiceschanged', retry);
       return;
     }
+    refreshVoicePicker();
     synth.cancel();
     const utterance = new SpeechSynthesisUtterance(String(line).slice(0, 220));
+    const index = getCharacterVoiceIndex();
     const gender = getCompanionGender();
-    const selectedVoice = selectCompanionVoice(availableCompanionVoices, gender);
+    const selectedVoice = selectedCompanionVoice();
     if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.rate = 1.0 + (getCharacterVoiceIndex() % 3) * 0.035;
-    utterance.pitch = gender === 'female' ? 1.16 + (getCharacterVoiceIndex() % 3) * 0.035 : 0.88 + (getCharacterVoiceIndex() % 3) * 0.035;
-    utterance.volume = 0.9;
+    const pitchProfiles = [0.78, 0.88, 0.98, 1.08, 1.18, 1.28];
+    const rateProfiles = [0.91, 0.96, 1.02, 1.07, 1.12];
+    utterance.pitch = pitchProfiles[index % pitchProfiles.length] * (gender === 'female' ? 1.02 : 0.96);
+    utterance.rate = rateProfiles[index % rateProfiles.length];
+    utterance.volume = 1;
     synth.speak(utterance);
   }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.addEventListener('voiceschanged', () => {
-      availableCompanionVoices = window.speechSynthesis.getVoices();
-      voiceListReady = availableCompanionVoices.length > 0;
+  function installVoicePicker() {
+    const picker = document.querySelector('[data-companion-voice-select]');
+    if (!picker || picker.dataset.ready === 'true') return;
+    picker.dataset.ready = 'true';
+    picker.addEventListener('change', () => {
+      if (picker.value) localStorage.setItem(getCharacterVoiceKey(), picker.value);
+      else localStorage.removeItem(getCharacterVoiceKey());
+      if (voiceOn()) speakCompanion('Voice updated.');
     });
+    refreshVoicePicker();
+  }
+  if ('speechSynthesis' in window) {
+    const loadVoices = () => {
+      availableCompanionVoices = window.speechSynthesis.getVoices();
+      refreshVoicePicker();
+    };
+    loadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
   }
   function setVoice(enabled) {
     localStorage.setItem(companionVoiceKey, String(!!enabled));
@@ -165,10 +208,10 @@
     const panel = $('.page-play .character-panel');
     const dock = document.createElement('aside'); dock.className = 'companion-dock'; dock.setAttribute('aria-label', 'Your crossword companion');
     const tools = document.createElement('div'); tools.className = 'companion-dock-tools';
-    tools.innerHTML = '<span class="companion-live">YOUR COMPANION</span><button type="button" data-companion-voice aria-pressed="false">🔇 Voice off</button>';
+    tools.innerHTML = '<span class="companion-live">YOUR COMPANION</span><button type="button" data-companion-voice aria-pressed="false">🔇 Voice off</button><label class="companion-voice-label">Character voice<select data-companion-voice-select aria-label="Choose this character voice"></select></label>';
     dock.appendChild(panel); dock.appendChild(tools); document.body.appendChild(dock);
     tools.querySelector('[data-companion-voice]').addEventListener('click', () => { const next = !voiceOn(); setVoice(next); if (next) speakCompanion('I am here. Let us solve this crossword together!'); });
-    setVoice(voiceOn()); setCompanionSize(localStorage.getItem(companionSizeKey) || 'large');
+    setVoice(voiceOn()); installVoicePicker(); setCompanionSize(localStorage.getItem(companionSizeKey) || 'large');
     const originalRefresh = window.refreshCharacterUI;
     if (typeof originalRefresh === 'function') window.refreshCharacterUI = refreshCharacterUI = function(line, mood) { const result = originalRefresh.apply(this, arguments); if (line) speakCompanion(line); return result; };
   }
