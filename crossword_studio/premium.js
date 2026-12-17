@@ -223,8 +223,6 @@
       }
     });
   }
-  const aiDock = document.querySelector('.page-play .companion-dock');
-  if (aiDock) mountCompanionChat(aiDock);
   /* ---------- play page ---------- */
   if ($('.game-hud')) {
     const hud = $('.game-hud');
@@ -337,6 +335,29 @@
       };
       try { window.renderOnScreenKeyboard(); } catch (e) {}
     }
-    window.__cwShowResult = showResult; // for testing
+    // Mount AI chat after the companion dock exists, even if other page scripts initialise late.
+  function ensureCompanionChat() {
+    const dock = document.querySelector('.page-play .companion-dock');
+    if (dock) {
+      mountCompanionChat(dock);
+      return true;
+    }
+    return false;
+  }
+  if (!ensureCompanionChat()) {
+    const observer = new MutationObserver(() => {
+      if (ensureCompanionChat()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener('DOMContentLoaded', ensureCompanionChat, { once: true });
+    // A bounded retry also covers browsers restoring pages from the back-forward cache.
+    let retries = 0;
+    const retry = () => {
+      if (ensureCompanionChat() || ++retries >= 20) return;
+      setTimeout(retry, 150);
+    };
+    retry();
+  }
+  window.__cwShowResult = showResult; // for testing
   }
 })();
