@@ -1251,7 +1251,9 @@ function revealLetter() {
 }
 
 function checkWord() {
-  const st = ensureLevelState(getActiveLevel());
+  const activeLevel = getActiveLevel();
+  if (activeLevel.isCloud) { refreshCharacterUI("Cloud answers are checked securely when every word is filled.", "think"); return; }
+  const st = ensureLevelState(activeLevel);
   const clue = getActiveClue();
   let wrongs = 0;
   for (const p of getCellsForClue(clue)) {
@@ -1275,6 +1277,7 @@ function checkWord() {
 
 function checkAll() {
   const lvl = getActiveLevel();
+  if (lvl.isCloud) { refreshCharacterUI("Fill every word to submit this puzzle for server verification.", "think"); return; }
   const st = ensureLevelState(lvl);
   let wrongs = 0;
   for (let r = 0; r < lvl.size; r++) {
