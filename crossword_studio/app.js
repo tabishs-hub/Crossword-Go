@@ -2031,9 +2031,14 @@ async function playAICrossword() {
     const id = `ai_${Date.now()}_${Math.floor(Math.random()*100000)}`;
     const topicLabel = topic === "all" ? "Mixed Topics" : topic[0].toUpperCase()+topic.slice(1);
     const level = autoBuildLevel(id, `AI • ${topicLabel} • ${difficulty}`, 100, pairs);
+    if (level.words.length < 8) throw new Error("ai_output_failed_validation");
     level.category = topic; level.difficulty = difficulty; level.isAI = true;
+    store.customPuzzles.push(level);
+    if (store.customPuzzles.length > 30) store.customPuzzles.splice(0, store.customPuzzles.length - 30);
     store.activeLevelId = level.id;
     store.generatedCount = (store.generatedCount || 0) + 1;
+    store.generatedWordHistory = [...(store.generatedWordHistory || []), ...level.words.map(word => word.word)].slice(-90);
+    store.generatedPuzzleHistory = [...(store.generatedPuzzleHistory || []), level.words.map(word => word.word).sort().join("|")].slice(-24);
     saveStore(); ensureLevelState(level);
     if (status) status.textContent = `AI crossword ready · ${data.words.length} generated entries · ${data.remainingToday} free generations left today.`;
     window.location.href = "play.html";
