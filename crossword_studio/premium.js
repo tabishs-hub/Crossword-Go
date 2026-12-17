@@ -100,8 +100,9 @@
   let availableCompanionVoices = [];
   function getCharacterVoiceIndex() {
     const chars = Array.isArray(CHARACTERS) ? CHARACTERS : [];
-    const id = currentCompanion()?.id;
-    return Math.max(0, chars.findIndex(ch => ch.id === id));
+    const id = currentCompanion()?.id || (typeof store !== 'undefined' ? store.selectedCharId : null);
+    const found = chars.findIndex(ch => ch.id === id);
+    return found >= 0 ? found : 0;
   }
   function getCharacterVoiceKey() {
     return voiceChoicePrefix + String(currentCompanion()?.id || 'default');
@@ -171,6 +172,10 @@
     utterance.pitch = Math.max(0.5, Math.min(2, pitchProfiles[index % pitchProfiles.length] * (gender === 'female' ? 1.04 : 0.94)));
     utterance.rate = rateProfiles[index % rateProfiles.length];
     utterance.volume = 1;
+    const rig = document.querySelector('.page-play .character-rig');
+    const dock = document.querySelector('.page-play .companion-dock');
+    utterance.onstart = () => { rig?.classList.add('react-speaking'); dock?.classList.add('cg-ai-speaking'); };
+    utterance.onend = utterance.onerror = () => { rig?.classList.remove('react-speaking'); dock?.classList.remove('cg-ai-speaking'); };
     synth.speak(utterance);
   }
   function installVoicePicker() {
