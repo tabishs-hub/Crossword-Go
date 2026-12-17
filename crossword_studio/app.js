@@ -615,8 +615,12 @@ function saveStore() {
   } catch (_) {}
 }
 
+let publishedCloudLevels = [];
+let cloudAttemptId = null;
+let cloudSubmitPending = false;
+let cloudSubmitAttempted = false;
 function getAllLevels() {
-  return [...BUILTIN_LEVELS, ...store.customPuzzles, buildDailyLevel()];
+  return [...BUILTIN_LEVELS, ...store.customPuzzles, ...publishedCloudLevels, buildDailyLevel()];
 }
 
 function getActiveLevel() {
@@ -943,6 +947,7 @@ let onlyUnsolved = false;
 let rosterFilter = "all";
 
 function buildSolution(lvl) {
+  if (lvl.isCloud) return lvl.grid.mask.map(row => row.map(open => open ? true : null));
   const sol = Array.from({ length: lvl.size }, () => Array(lvl.size).fill(null));
   for (const w of lvl.words) {
     for (let i = 0; i < w.word.length; i++) {
@@ -958,7 +963,7 @@ function buildSolution(lvl) {
 
 function getCellsForClue(w) {
   const list = [];
-  for (let i = 0; i < w.word.length; i++) {
+  for (let i = 0; i < (w.length || w.word.length); i++) {
     list.push({
       r: w.dir === "down" ? w.r + i : w.r,
       c: w.dir === "across" ? w.c + i : w.c
@@ -978,7 +983,9 @@ function getActiveClue() {
 }
 
 function isClueComplete(w) {
-  const st = ensureLevelState(getActiveLevel());
+  const lvl = getActiveLevel();
+  const st = ensureLevelState(lvl);
+  if (lvl.isCloud) return getCellsForClue(w).every(p => !!st.entries[p.r]?.[p.c]);
   return w.word.length > 0 && getCellsForClue(w).every(p => st.entries[p.r]?.[p.c] === puzzleSolution[p.r]?.[p.c]);
 }
 
@@ -1211,6 +1218,8 @@ function jumpClue(step) {
 
 function showWordHint() {
   const clue = getActiveClue();
+  const activeLevel = getActiveLevel();
+  if (activeLevel.isCloud && !hintOpen && cloudAttemptId && window.CrosswordGoCloud) window.CrosswordGoCloud.recordVerifiedHint(cloudAttemptId).catch(err => refreshCharacterUI(err.message, "oops"));
   if (!hintOpen) store.playerStats.hintsUsed += 1;
   hintOpen = !hintOpen;
   saveStore();
@@ -1220,6 +1229,7 @@ function showWordHint() {
 
 function revealLetter() {
   const lvl = getActiveLevel();
+  if (lvl.isCloud) { refreshCharacterUI("Letter reveal is disabled in verified puzzles.", "think"); return; }
   const st = ensureLevelState(lvl);
   const target = puzzleSolution[st.cursor.r]?.[st.cursor.c];
   if (!target) return;
@@ -1322,22 +1332,23 @@ function handleLetterInput(ch) {
 
   const newlySolved = lvl.words.find(w => isClueComplete(w) && !prevSolved.has(w.id));
   if (newlySolved) {
-    store.comboCount += 1;
-    const activeCh = getChar();
-    const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep);
-    const firstSolve = recordWordSolved(lvl, newlySolved);
-    if (firstSolve) {
-      progressDailyQuest("words", 1);
-      store.coins += earned;
-      recordCoinEarning(earned);
-    }
     SoundFX.wordSolved();
-    refreshCharacterUI(
-      firstSolve
-        ? `Solved ${newlySolved.word}! +${earned} coins (Combo x${store.comboCount}).`
-        : `Solved ${newlySolved.word}! This word's reward was already claimed.`,
-      "happy"
-    );
+    if (lvl.isCloud) {
+      store.comboCount += 1;
+      refreshCharacterUI(`Word filled: ${newlySolved.num} ${newlySolved.dir}. Verified rewards are awarded after server validation.`, "happy");
+    } else {
+      store.comboCount += 1;
+      const activeCh = getChar();
+      const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep);
+      const firstSolve = recordWordSolved(lvl, newlySolved);
+      if (firstSolve) {
+        progressDailyQuest("words", 1);
+        store.coins += earned;
+        recordCoinEarning(earned);
+      }
+      refreshCharacterUI(firstSolve ? `Solved ${newlySolved.word}! +${earned} coins (Combo x${store.comboCount}).` : `Solved ${newlySolved.word}! This word's reward was already claimed.`, "happy");
+    }
+    cloudSubmitAttempted = false;
   }
 
   saveStore();
@@ -1403,6 +1414,26 @@ function checkLevelCompletionUI() {
     banner.classList.remove("show");
     return;
   }
+  if (lvl.isCloud) {
+    banner.classList.remove("show");
+    if (!cloudAttemptId || cloudSubmitPending || cloudSubmitAttempted) return;
+    cloudSubmitPending = true;
+    cloudSubmitAttempted = true;
+    const st = ensureLevelState(lvl);
+    const answers = lvl.words.map(w => getCellsForClue(w).map(cell => st.entries[cell.r][cell.c] || "").join(""));
+    window.CrosswordGoCloud.submitVerifiedAttempt(cloudAttemptId, answers).then(result => {
+      txt.textContent = `Verified completion! +${result.score || 0} rank score.`;
+      banner.classList.add("show");
+      refreshCharacterUI("Your answers were verified by the server. Global score updated.", "happy");
+      populateLevelSelector();
+    }).catch(error => {
+      cloudSubmitAttempted = false;
+      txt.textContent = `Not verified: ${error.message}. Correct the grid and try again.`;
+      banner.classList.add("show");
+      refreshCharacterUI("The server rejected this answer set. Check the letters and try again.", "oops");
+    }).finally(() => { cloudSubmitPending = false; });
+    return;
+  }
 
   let changed = false;
   if (!store.claimedBonuses.includes(lvl.id)) {
@@ -1452,7 +1483,7 @@ function renderPuzzle() {
 
   if (document.getElementById("active-clue-tag")) {
     document.getElementById("active-clue-tag").textContent =
-      `${activeClue.num} ${activeClue.dir.toUpperCase()} (${activeClue.word.length})`;
+      `${activeClue.num} ${activeClue.dir.toUpperCase()} (${activeClue.length || activeClue.word.length})`;
     document.getElementById("active-clue-text").textContent = activeClue.clue;
     document.getElementById("active-pattern").textContent =
       activeCells.map(p => st.entries[p.r][p.c] || "_").join(" ");
@@ -1589,6 +1620,32 @@ function updateTimerDisplay() {
     const m = String(Math.floor((st.seconds || 0) / 60)).padStart(2, "0");
     const s = String((st.seconds || 0) % 60).padStart(2, "0");
     tEl.textContent = `${m}:${s}`;
+  }
+}
+
+async function initVerifiedPuzzleCatalog() {
+  const status = document.getElementById("complete-text");
+  if (!window.CrosswordGoCloud?.listPublishedPuzzles) return;
+  try {
+    const rows = await window.CrosswordGoCloud.listPublishedPuzzles();
+    publishedCloudLevels = rows.filter(row => row.grid?.mask && Array.isArray(row.grid.words)).map(row => ({
+      id: `cloud_${row.id}`, cloudId: row.id, title: row.title, category: row.category,
+      difficulty: row.difficulty, size: row.grid.size, grid: row.grid, words: row.grid.words,
+      bonusCoins: 0, isCloud: true
+    }));
+    if (!publishedCloudLevels.length) return;
+    const first = publishedCloudLevels[0];
+    const attempt = await window.CrosswordGoCloud.startVerifiedAttempt(first.cloudId);
+    cloudAttemptId = attempt.attempt_id;
+    cloudSubmitAttempted = false;
+    store.activeLevelId = first.id;
+    ensureLevelState(first);
+    puzzleSolution = buildSolution(first);
+    populateLevelSelector();
+    renderPuzzle();
+    refreshCharacterUI(`Loaded verified puzzle: ${first.title}.`, "think");
+  } catch (error) {
+    if (status) status.textContent = `Verified puzzles require a signed-in, verified account: ${error.message}`;
   }
 }
 
@@ -1985,3 +2042,5 @@ function initDailyAndBuilderPage() {
     });
   }
 }
+
+window.addEventListener("load", () => { initVerifiedPuzzleCatalog(); });
