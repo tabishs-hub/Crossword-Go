@@ -204,10 +204,22 @@
         setTimeout(() => dock.classList.remove('cg-ai-speaking'), 900);
       } catch (err) {
         console.warn('[Crossword Go AI]', err);
-        const code = err?.context?.body?.error || err?.message || '';
-        status.textContent = /429|quota|free_quota/i.test(code) ? 'Free AI limit reached. Try again later.' :
-          /401|unauthorized/i.test(code) ? 'Please sign in again.' :
-          'AI connection failed. Check the function secret and try again.';
+        let code = err?.context?.body?.error || err?.message || '';
+        let httpStatus = err?.context?.status || err?.status || 0;
+        try {
+          const response = err?.context;
+          if (response && typeof response.clone === 'function') {
+            const payload = await response.clone().json();
+            code = payload?.error || code;
+          }
+        } catch (_) {}
+        status.textContent = /429|quota|free_quota/i.test(String(code)) || httpStatus === 429 ? 'Free AI limit reached. Try again later.' :
+          /503|ai_provider_unavailable|temporarily_unavailable/i.test(String(code)) || httpStatus === 503 || httpStatus === 502 ? 'The AI service is temporarily busy. Please try again in a minute.' :
+          /ai_timeout|timeout/i.test(String(code)) || httpStatus === 504 ? 'The AI is taking too long to respond. Please try again.' :
+          /gemini_access_denied|403/i.test(String(code)) ? 'Gemini rejected the API key or its permissions. Check the Gemini API key settings.' :
+          /server_not_configured/i.test(String(code)) ? 'The AI server is missing a required secret. Check GEMINI_API_KEY in Supabase.' :
+          /401|unauthorized/i.test(String(code)) || httpStatus === 401 ? 'Please sign in again.' :
+          'AI request failed. Please try again.';
       }
     });
   }
