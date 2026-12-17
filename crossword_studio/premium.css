@@ -241,3 +241,82 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
 .page-play .game-hud .hud-options{width:auto!important;min-width:78px!important;padding:0 9px!important;display:flex!important;align-items:center;justify-content:center;gap:5px;font-size:.72rem!important;font-weight:900!important;white-space:nowrap}
 .page-play .game-hud .hud-options svg{width:17px;height:17px}
 @media(max-width:700px){.page-play .workspace{padding-left:0!important}}
+
+
+/* PLAY PAGE RESPONSIVE REBUILD — single source of truth */
+/* Keep the companion visible without letting it sit on top of the game. */
+.page-play .companion-dock{
+  position:fixed!important;left:12px!important;right:auto!important;
+  bottom:calc(var(--p-nav-h,64px) + 14px + env(safe-area-inset-bottom))!important;
+  width:clamp(205px,19vw,250px)!important;max-height:calc(100dvh - 112px);
+  overflow-y:auto;overscroll-behavior:contain;z-index:2200;
+}
+.page-play .companion-dock .stage-box{min-height:155px!important;aspect-ratio:1.3/1}
+.page-play .companion-dock .character-rig{transform:scale(1.02)!important}
+.page-play .companion-dock .speech-bubble #guide-dialogue{font-size:.86rem;line-height:1.35}
+.page-play .companion-dock .character-page-link{font-size:.68rem!important}
+.page-play .workspace{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:min(820px,calc(100% - 24px))!important;margin:12px auto 0!important;
+  padding:0 0 18px!important;gap:12px!important;box-sizing:border-box!important;
+}
+.page-play .workspace>*{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+.page-play .board-card{order:1;padding:12px!important;min-width:0}
+.page-play .clues-panel{order:2;display:block!important;max-height:none;overflow:visible;padding:14px!important}
+.page-play .grid-scroll{width:100%;max-width:100%;overflow:auto!important;justify-content:center;overscroll-behavior-x:contain}
+.page-play .grid{flex:none;max-width:none}
+.page-play .onscreen-kb{position:sticky;bottom:calc(var(--p-nav-h,64px) + 8px + env(safe-area-inset-bottom));z-index:70}
+.page-play .status-strip{flex-wrap:wrap;align-items:center}
+.page-play .game-hud{overflow-x:auto!important;overflow-y:visible!important;scrollbar-width:none}
+.page-play .game-hud::-webkit-scrollbar{display:none}
+.page-play .game-hud .hud-menu{z-index:2300;max-height:70vh;overflow:auto}
+.page-play .game-hud .hud-options{flex:0 0 auto!important}
+
+/* Wide desktop: reserve a real column for the fixed companion, then board + clues. */
+@media(min-width:1180px){
+  .page-play .workspace{
+    display:grid!important;grid-template-columns:minmax(0,1fr) 290px!important;
+    align-items:start!important;gap:14px!important;
+    width:calc(100% - clamp(245px,21vw,285px) - 44px)!important;
+    max-width:1320px!important;margin:12px 16px 0 clamp(245px,21vw,285px)!important;
+    padding-bottom:18px!important;
+  }
+  .page-play .board-card{grid-column:1;grid-row:1}
+  .page-play .clues-panel{grid-column:2;grid-row:1;max-height:calc(100dvh - 180px);overflow:auto}
+  .page-play .companion-dock{width:clamp(205px,19vw,250px)!important}
+}
+/* Medium screens: keep the board full width; use a compact persistent companion. */
+@media(min-width:701px) and (max-width:1179px){
+  .page-play .companion-dock{width:184px!important;padding:8px!important;gap:6px}
+  .page-play .companion-dock .stage-box{min-height:118px!important}
+  .page-play .companion-dock .character-rig{transform:scale(.82)!important}
+  .page-play .companion-dock .perk-sub,.page-play .companion-dock .character-page-link,.page-play .companion-live{display:none!important}
+  .page-play .companion-dock-tools button{width:100%}
+  .page-play .workspace{width:min(760px,calc(100% - 210px))!important;margin:12px 12px 0 auto!important}
+}
+/* Phones: dock becomes a compact floating companion card above bottom navigation. */
+@media(max-width:700px){
+  .page-play .workspace{width:calc(100% - 12px)!important;margin:8px auto 0!important;padding-bottom:190px!important;gap:10px!important}
+  .page-play .companion-dock{
+    left:8px!important;bottom:calc(var(--p-nav-h,64px) + 8px + env(safe-area-inset-bottom))!important;
+    width:142px!important;max-height:34dvh;padding:7px!important;border-radius:18px!important;gap:5px!important;
+  }
+  .page-play .companion-dock .stage-box{min-height:92px!important;aspect-ratio:1.45/1}
+  .page-play .companion-dock .character-rig{transform:scale(.72)!important}
+  .page-play .companion-dock .speech-bubble{padding:6px 7px!important}
+  .page-play .companion-dock .speech-bubble strong{font-size:.68rem}
+  .page-play .companion-dock .speech-bubble #guide-dialogue{font-size:.69rem;line-height:1.2}
+  .page-play .companion-dock .perk-sub,.page-play .companion-dock .character-page-link,.page-play .companion-live{display:none!important}
+  .page-play .companion-dock-tools button{width:100%;padding:6px!important;font-size:.68rem!important}
+  .page-play .game-hud{gap:5px!important;padding:8px 7px!important}
+  .page-play .game-hud .hud-home,.page-play .game-hud button:not(.hud-options){width:36px!important;min-width:36px!important;height:38px!important}
+  .page-play .game-hud select{width:76px!important;max-width:76px!important;flex:0 0 76px!important}
+  .page-play .game-hud .hud-timer{min-width:44px!important;flex:1 1 44px!important}
+  .page-play .game-hud .hud-options{min-width:68px!important;padding:0 6px!important}
+  .page-play .board-card{padding:8px!important}
+  .page-play .clues-panel{padding:10px!important}
+  .page-play .clues-panel .clue-list{max-height:260px;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .page-play .companion-dock *{animation:none!important;transition:none!important}
+}
