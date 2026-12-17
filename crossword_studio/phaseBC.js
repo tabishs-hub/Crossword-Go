@@ -252,7 +252,7 @@
     if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") companionPanel();
-    if(path==="profile.html" || path==="account.html") authPanel();
+    if(path==="account.html") authPanel();
     bindCompletion();
     addEvent("install_or_visit",{page:path||"home"});
   }
