@@ -117,6 +117,77 @@
     if (typeof originalRefresh === 'function') window.refreshCharacterUI = refreshCharacterUI = function(line, mood) { const result = originalRefresh.apply(this, arguments); if (line) speakCompanion(line); return result; };
   }
   document.querySelectorAll('[data-companion-size]').forEach(s => { s.addEventListener('change', () => setCompanionSize(s.value)); s.value = localStorage.getItem(companionSizeKey) || 'large'; });
+  /* AI companion chat — keeps the existing character and stage artwork intact. */
+  function mountCompanionChat(dock) {
+    if (!dock || dock.querySelector('.cg-ai-chat')) return;
+    const panel = document.createElement('section');
+    panel.className = 'cg-ai-chat';
+    panel.innerHTML = '<button type="button" class="cg-ai-toggle" aria-expanded="false">💬 Chat with me</button><div class="cg-ai-body" hidden><div class="cg-ai-messages" aria-live="polite"><p class="cg-ai-welcome">Ask me for a hint, a word meaning, or a little strategy.</p></div><form class="cg-ai-form"><input class="cg-ai-input" maxlength="500" placeholder="Ask your companion…" aria-label="Message your companion"><button type="submit">Send</button></form><p class="cg-ai-status" aria-live="polite"></p></div>';
+    dock.appendChild(panel);
+    const toggle = panel.querySelector('.cg-ai-toggle');
+    const body = panel.querySelector('.cg-ai-body');
+    const messages = panel.querySelector('.cg-ai-messages');
+    const form = panel.querySelector('.cg-ai-form');
+    const input = panel.querySelector('.cg-ai-input');
+    const status = panel.querySelector('.cg-ai-status');
+    const history = [];
+    const addMessage = (who, text) => {
+      const item = document.createElement('p');
+      item.className = 'cg-ai-message ' + who;
+      item.textContent = text;
+      messages.appendChild(item);
+      messages.scrollTop = messages.scrollHeight;
+    };
+    toggle.addEventListener('click', () => {
+      const open = body.hidden;
+      body.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '✕ Close chat' : '💬 Chat with me';
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      if (message.length > 500) return;
+      const cloud = window.CrosswordGoCloud;
+      const client = cloud && cloud.client;
+      if (!client) { status.textContent = 'Cloud connection is still loading. Try again in a moment.'; return; }
+      const { data: { session } } = await client.auth.getSession();
+      if (!session) { status.textContent = 'Sign in from Profile to chat with your AI companion.'; return; }
+      input.value = '';
+      addMessage('user', message);
+      status.textContent = 'Thinking…';
+      const context = {
+        character: document.getElementById('char-name-label')?.textContent || 'Elena',
+        personality: 'energetic, kind, playful, encouraging',
+        level: (() => { try { return getPlayerLevel(); } catch (_) { return 1; } })(),
+        topic: (() => { try { return getActiveLevel()?.category || getActiveLevel()?.title || 'general'; } catch (_) { return 'general'; } })(),
+        puzzleHint: document.getElementById('active-clue-text')?.textContent || 'No clue selected'
+      };
+      try {
+        const { data, error } = await client.functions.invoke('companion-chat', {
+          body: { message, history: history.slice(-8), context }
+        });
+        if (error) throw error;
+        if (!data?.reply) throw new Error(data?.error || 'No reply received.');
+        addMessage('companion', data.reply);
+        history.push({ role: 'user', text: message }, { role: 'model', text: data.reply });
+        if (history.length > 8) history.splice(0, history.length - 8);
+        status.textContent = '';
+        speakCompanion(data.reply);
+        dock.classList.add('cg-ai-speaking');
+        setTimeout(() => dock.classList.remove('cg-ai-speaking'), 900);
+      } catch (err) {
+        console.warn('[Crossword Go AI]', err);
+        const code = err?.context?.body?.error || err?.message || '';
+        status.textContent = /429|quota|free_quota/i.test(code) ? 'Free AI limit reached. Try again later.' :
+          /401|unauthorized/i.test(code) ? 'Please sign in again.' :
+          'AI connection failed. Check the function secret and try again.';
+      }
+    });
+  }
+  const aiDock = document.querySelector('.page-play .companion-dock');
+  if (aiDock) mountCompanionChat(aiDock);
   /* ---------- play page ---------- */
   if ($('.game-hud')) {
     const hud = $('.game-hud');
