@@ -150,7 +150,150 @@ const WORD_BANK = [
  ["OCEAN","Vast body of salt water"],["CORAL","Marine animal that builds reefs"],["RIVER","Natural flowing watercourse"],["ISLAND","Land surrounded by water"],["FOREST","Large area covered with trees"],["DESERT","Dry region with little rainfall"],["VALLEY","Low land between hills"],["GLACIER","Slow moving mass of ice"],["VOLCANO","Mountain that can release lava"],["CANYON","Deep valley with steep sides"],
  ["GUITAR","String instrument played by strumming"],["PIANO","Keyboard instrument with hammers"],["MELODY","Sequence of musical notes"],["RHYTHM","Pattern of beats in music"],["TEMPO","Speed of a musical piece"],["CHORUS","Repeated section of a song"],["HARMONY","Combination of pleasing musical notes"],["DRUMS","Percussion instruments played by striking"],["FLUTE","Woodwind instrument with a clear tone"],["OPERA","Dramatic performance set to music"],
  ["PYTHON","Popular programming language named after a snake"],["BINARY","Number system using zero and one"],["SERVER","Computer that provides services to others"],["ROUTER","Device that directs network traffic"],["CLOUD","Remote network of computing resources"],["DATA","Facts collected for analysis"],["ALGORITHM","Step by step method for solving a task"],["VARIABLE","Named storage location in a program"],["MATRIX","Rectangular arrangement of values"],["VECTOR","Quantity with magnitude and direction"],
- ["ORCHID","Flower known for unusual shapes"],["TULIP","Cup shaped spring flower"],["MAPLE","Tree known for colorful autumn leaves"],["BAMBOO","Fast growing woody grass"],["BADGER","Burrowing mammal with a striped face"],["FALCON","Fast flying bird of prey"],["OTTER","Playful mammal that swims"],["PANDA","Black and white bear from China"],["KOALA","Tree dwelling Australian marsupial"],["TIGER","Large striped wild cat"]
+ ["ORCHID","Flower known for unusual shapes"],["TULIP","Cup shaped spring flower"],["MAPLE","Tree known for colorful autumn leaves"],["BAMBOO","Fast growing woody grass"],["BADGER","Burrowing mammal with a striped face"],["FALCON","Fast flying bird of prey"],["OTTER","Playful mammal that swims"],["PANDA","Black and white bear from China"],["KOALA","Tree dwelling Australian marsupial"],["TIGER","Large striped wild cat"],
+ ["QUASAR","Extremely bright object powered by a distant black hole","space"],
+ ["PULSAR","Rotating neutron star that sends regular signals","space"],
+ ["ASTEROID","Rocky object orbiting the sun","space"],
+ ["CRATER","Bowl shaped hole made by an impact","space"],
+ ["COSMIC","Relating to the universe","space"],
+ ["ZENITH","Highest point in the sky","space"],
+ ["APOLLO","NASA program that sent humans to the moon","space"],
+ ["VOYAGER","Space probe that explored the outer planets","space"],
+ ["TITAN","Largest moon of Saturn","space"],
+ ["MARS","Red planet next to Earth","space"],
+ ["VENUS","Hottest planet in our solar system","space"],
+ ["PLUTO","Dwarf planet beyond Neptune","space"],
+ ["BADGER","Burrowing mammal with a striped face","nature"],
+ ["OTTER","Playful mammal that swims","nature"],
+ ["PANDA","Black and white bear from China","nature"],
+ ["KOALA","Tree dwelling Australian marsupial","nature"],
+ ["TIGER","Large striped wild cat","nature"],
+ ["FALCON","Fast flying bird of prey","nature"],
+ ["MAPLE","Tree known for colorful autumn leaves","nature"],
+ ["BAMBOO","Fast growing woody grass","nature"],
+ ["ORCHID","Flower known for unusual shapes","nature"],
+ ["TULIP","Cup shaped spring flower","nature"],
+ ["CEDAR","Aromatic evergreen tree","nature"],
+ ["LOTUS","Water flower with broad floating leaves","nature"],
+ ["REEF","Underwater ridge built by coral","nature"],
+ ["MOSS","Small green plant growing in damp places","nature"],
+ ["HERON","Long legged bird often found near water","nature"],
+ ["CASTLE","Fortified home of a ruler","fantasy"],
+ ["KNIGHT","Armored warrior of medieval times","fantasy"],
+ ["DRAGON","Mythical fire breathing creature","fantasy"],
+ ["WIZARD","Person skilled in magic","fantasy"],
+ ["SWORD","Bladed weapon with a handle","fantasy"],
+ ["SHIELD","Protective piece of armor","fantasy"],
+ ["CROWN","Headwear worn by a monarch","fantasy"],
+ ["LEGEND","Traditional story from the past","fantasy"],
+ ["RELIC","Object from an earlier time","fantasy"],
+ ["QUEST","Journey to achieve a goal","fantasy"],
+ ["RUNE","Ancient symbolic character","fantasy"],
+ ["ELIXIR","Magical or medicinal liquid","fantasy"],
+ ["PYTHON","Popular programming language named after a snake","technology"],
+ ["BINARY","Number system using zero and one","technology"],
+ ["SERVER","Computer that provides services to others","technology"],
+ ["ROUTER","Device that directs network traffic","technology"],
+ ["CLOUD","Remote network of computing resources","technology"],
+ ["DATA","Facts collected for analysis","technology"],
+ ["MATRIX","Rectangular arrangement of values","technology"],
+ ["VECTOR","Quantity with magnitude and direction","technology"],
+ ["PIXEL","Smallest unit of a digital image","technology"],
+ ["MODEM","Device that connects to an internet service","technology"],
+ ["CACHE","Fast storage for frequently used data","technology"],
+ ["SCRIPT","Small program used to automate a task","technology"],
+ ["TOKEN","Unit of text processed by a language model","technology"],
+ ["DEBUG","Find and fix errors in software","technology"],
+ ["ATOM","Smallest unit of an element","science"],
+ ["GENE","Unit of heredity in living things","science"],
+ ["CELL","Basic structural unit of life","science"],
+ ["LASER","Focused beam of amplified light","science"],
+ ["FUSION","Joining atomic nuclei to release energy","science"],
+ ["ENZYME","Protein that speeds up a reaction","science"],
+ ["NEURON","Cell that carries nerve signals","science"],
+ ["PROTON","Positively charged particle in an atom","science"],
+ ["OPTIC","Related to sight or light","science"],
+ ["PLASMA","State of matter found in stars","science"],
+ ["DELTA","Change between two values","science"],
+ ["SCALE","Tool or system for measuring size","science"],
+ ["RIVER","Natural flowing watercourse","geography"],
+ ["ISLAND","Land surrounded by water","geography"],
+ ["DESERT","Dry region with little rainfall","geography"],
+ ["VALLEY","Low land between hills","geography"],
+ ["GLACIER","Slow moving mass of ice","geography"],
+ ["CANYON","Deep valley with steep sides","geography"],
+ ["DELTA","Landform at a river mouth","geography"],
+ ["STRAIT","Narrow water passage between lands","geography"],
+ ["PLATEAU","High flat area of land","geography"],
+ ["BAY","Coastal inlet partly enclosed by land","geography"],
+ ["NILE","Major river flowing through northeast Africa","geography"],
+ ["ALPS","Mountain range in central Europe","geography"],
+ ["LAHORE","Pakistani city known for gardens and historic sites","pakistan"],
+ ["KARACHI","Pakistan's largest city and major seaport","pakistan"],
+ ["ISLAMABAD","Capital city of Pakistan","pakistan"],
+ ["INDUS","River central to the history of Pakistan","pakistan"],
+ ["KARAKORAM","Mountain range containing K2","pakistan"],
+ ["HUNZA","Mountain valley in Gilgit Baltistan","pakistan"],
+ ["TAXILA","Ancient archaeological site near Islamabad","pakistan"],
+ ["MOHENJO","First part of the name of an Indus Valley city","pakistan"],
+ ["K2","Second highest mountain in the world","pakistan"],
+ ["URDU","National language of Pakistan","pakistan"],
+ ["PESHAWAR","Historic city near the Khyber Pass","pakistan"],
+ ["QUETTA","Capital of Balochistan","pakistan"],
+ ["MULTAN","Pakistani city known as the City of Saints","pakistan"],
+ ["SINDH","Province in southeastern Pakistan","pakistan"],
+ ["GUITAR","String instrument played by strumming","music"],
+ ["PIANO","Keyboard instrument with hammers","music"],
+ ["MELODY","Sequence of musical notes","music"],
+ ["RHYTHM","Pattern of beats in music","music"],
+ ["TEMPO","Speed of a musical piece","music"],
+ ["CHORUS","Repeated section of a song","music"],
+ ["HARMONY","Combination of pleasing musical notes","music"],
+ ["DRUMS","Percussion instruments played by striking","music"],
+ ["FLUTE","Woodwind instrument with a clear tone","music"],
+ ["OPERA","Dramatic performance set to music","music"],
+ ["LYRIC","Words of a song","music"],
+ ["BASS","Low range of musical sound","music"],
+ ["ACTOR","Person who performs a role","movies"],
+ ["SCENE","A section of a film or play","movies"],
+ ["SCRIPT","Written text for a film","movies"],
+ ["CINEMA","Place where films are shown","movies"],
+ ["COMEDY","Genre intended to make people laugh","movies"],
+ ["DRAMA","Genre focused on emotional stories","movies"],
+ ["TRAILER","Short preview of an upcoming film","movies"],
+ ["CAMERA","Device used to record a film","movies"],
+ ["DIRECTOR","Person who guides a film production","movies"],
+ ["STUDIO","Company or place where films are made","movies"],
+ ["CRICKET","Bat and ball sport popular in Pakistan","sports"],
+ ["HOCKEY","Team sport played with curved sticks","sports"],
+ ["TENNIS","Racket sport played over a net","sports"],
+ ["SOCCER","Football game played mainly with the feet","sports"],
+ ["BOXING","Combat sport fought with padded gloves","sports"],
+ ["RUGBY","Team sport played with an oval ball","sports"],
+ ["SPRINT","Short fast running race","sports"],
+ ["GOAL","Score made by sending a ball into a target","sports"],
+ ["UMPIRE","Official who enforces rules in a match","sports"],
+ ["WICKET","Set of stumps and bails in cricket","sports"],
+ ["BIRYANI","Spiced rice dish popular across South Asia","food"],
+ ["SAMOSA","Fried pastry with a savory filling","food"],
+ ["KEBAB","Seasoned meat cooked on a skewer or grill","food"],
+ ["MANGO","Sweet tropical fruit with a large stone","food"],
+ ["GUAVA","Tropical fruit with fragrant flesh","food"],
+ ["LENTIL","Edible seed used in soups and daal","food"],
+ ["NAAN","Soft flatbread baked in a hot oven","food"],
+ ["SPICE","Aromatic ingredient used to flavor food","food"],
+ ["HONEY","Sweet substance made by bees","food"],
+ ["OLIVE","Small fruit used to make a cooking oil","food"],
+ ["HISTORY","Study of events from the past","history"],
+ ["EMPIRE","Group of lands ruled by one authority","history"],
+ ["MOHENJO","Ancient city of the Indus Valley civilization","history"],
+ ["PHARAOH","Ruler of ancient Egypt","history"],
+ ["SULTAN","Muslim ruler or sovereign","history"],
+ ["MUGHAL","Dynasty that ruled much of South Asia","history"],
+ ["TREATY","Formal agreement between states","history"],
+ ["ARCHIVE","Collection of historical records","history"],
+ ["RELIC","Object preserved from the past","history"],
+ ["DYNASTY","Series of rulers from one family","history"]
 ];
 function shuffledWordBank(seedText) {
   const arr = WORD_BANK.slice();
@@ -163,17 +306,26 @@ function buildDailyLevel() {
   const dailyWords = shuffledWordBank(`daily-${key}`).slice(0, 22);
   return autoBuildLevel(`daily_${key}`, `Daily Challenge (${key})`, 120, dailyWords);
 }
-function buildFreshGeneratedLevel(topic = "all") {
-  const pool = shuffledWordBank(`${Date.now()}-${Math.random()}-${topic}`).filter(([word, clue]) => {
-    if (topic === "space") return /space|star|planet|sun|moon|celestial|universe|atmosphere|light|orbit/i.test(clue) || /GALAXY|COMET|METEOR|NEBULA|ROCKET|PLANET|SATURN|LUNAR|COSMOS|ECLIPSE|AURORA|SOLAR|ORBIT/.test(word);
-    if (topic === "nature") return /water|tree|animal|flower|land|ice|bird|mammal|ocean|forest|river/i.test(clue);
-    if (topic === "fantasy") return /magic|warrior|medieval|monarch|creature|story|armor|journey/i.test(clue);
-    if (topic === "technology") return /computer|programming|network|data|digital|device|language/i.test(clue);
-    return true;
+function buildFreshGeneratedLevel(topic = "all", difficulty = "mixed") {
+  const pool = shuffledWordBank(`${Date.now()}-${Math.random()}-${topic}-${difficulty}`).filter(([word, clue, category]) => {
+    const matchesTopic = topic === "all" || category === topic || (topic === "nature" && ["geography"].includes(category));
+    const length = String(word || "").length;
+    const matchesDifficulty = difficulty === "mixed" ||
+      (difficulty === "easy" && length >= 3 && length <= 5) ||
+      (difficulty === "medium" && length >= 5 && length <= 7) ||
+      (difficulty === "hard" && length >= 7 && length <= 10);
+    return matchesTopic && matchesDifficulty;
   });
-  const selected = pool.slice(0, 22);
+  const fallback = shuffledWordBank(`fallback-${Date.now()}-${topic}`).filter(([word]) => String(word).length <= 10);
+  const source = pool.length >= 8 ? pool : fallback;
+  const selected = source.slice(0, 22);
   const id = `gen_${Date.now()}_${Math.floor(Math.random()*100000)}`;
-  const level = autoBuildLevel(id, `Fresh Crossword #${(store.generatedCount||0)+1}`, 90, selected);
+  const categoryLabel = topic === "all" ? "Mixed Topics" : topic.charAt(0).toUpperCase() + topic.slice(1);
+  const difficultyLabel = difficulty === "mixed" ? "Mixed" : difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+  const level = autoBuildLevel(id, `${categoryLabel} • ${difficultyLabel} #${(store.generatedCount||0)+1}`, 90, selected);
+  level.category = topic;
+  level.difficulty = difficulty;
+  level.bankSize = source.length;
   store.generatedCount = (store.generatedCount || 0) + 1;
   store.customPuzzles.push(level);
   if (store.customPuzzles.length > 30) store.customPuzzles.splice(0, store.customPuzzles.length - 30);
@@ -1694,6 +1846,11 @@ function renderDiscoveryCards() {
   const topic = document.getElementById("puzzle-topic")?.value || "all";
   const picks = BUILTIN_LEVELS;
   host.replaceChildren();
+  const summary = document.createElement("p");
+  summary.className = "muted-copy small-note";
+  const count = topic === "all" ? WORD_BANK.length : WORD_BANK.filter(([, , category]) => category === topic).length;
+  summary.textContent = `${count}+ available clue entries in this topic. Choose difficulty and generate a fresh grid above.`;
+  host.appendChild(summary);
   picks.forEach((level, index) => {
     const card = document.createElement("article");
     card.className = "discovery-card";
@@ -1717,7 +1874,8 @@ function startDiscoveryPuzzle(levelId) {
 
 function playRandomDiscovery() {
   const topic = document.getElementById("puzzle-topic")?.value || "all";
-  const fresh = buildFreshGeneratedLevel(topic);
+  const difficulty = document.getElementById("puzzle-difficulty")?.value || "mixed";
+  const fresh = buildFreshGeneratedLevel(topic, difficulty);
   store.activeLevelId = fresh.id;
   ensureLevelState(fresh);
   saveStore();
