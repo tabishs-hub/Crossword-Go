@@ -341,3 +341,12 @@ input[type=text]:focus,input[type=search]:focus,.text-input:focus,select:focus{b
  .page-play .companion-dock .cg-ai-toggle{font-size:.68rem;padding:7px}
  .page-play .companion-dock .cg-ai-input{font-size:.68rem}
 }
+
+/* Companion speech animation — preserves the existing character artwork. */
+.page-play .character-rig.react-speaking .char-mouth{animation:cgTalk .22s ease-in-out infinite alternate;}
+.page-play .character-rig.react-speaking .char-head{animation:cgListen .8s ease-in-out infinite alternate;}
+.page-play .companion-dock.cg-ai-speaking .speech-bubble{animation:cgBubble .8s ease-in-out infinite alternate;}
+@keyframes cgTalk{from{transform:translateX(-50%) scaleY(.65) scaleX(.9)}to{transform:translateX(-50%) scaleY(1.8) scaleX(1.15)}}
+@keyframes cgListen{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes cgBubble{from{box-shadow:0 0 0 0 rgba(77,124,255,0)}to{box-shadow:0 0 0 3px rgba(77,124,255,.2)}}
+@media(prefers-reduced-motion:reduce){.page-play .character-rig.react-speaking,.page-play .companion-dock.cg-ai-speaking .speech-bubble{animation:none!important}}
