@@ -711,6 +711,7 @@ function addHeroXP(id, amount) {
   if (after.level > before.level && id === store.selectedCharId) {
     const rewardText = earned.length ? ` Milestone reward: +${earned.reduce((sum, m) => sum + m.coins, 0)} coins.` : "";
     refreshCharacterUI(`Hero level up! ${getChar(id).name} reached level ${after.level}.${rewardText}`, "happy");
+    renderMiniRoster();
     SoundFX.unlock();
   }
   return after;
@@ -1215,7 +1216,7 @@ function refreshCharacterUI(line, mood) {
   if (perkLine) {
     const ability = getHeroAbility(ch);
     const progress = getHeroProgress(ch.id);
-    perkLine.textContent = `Lv.${progress.level} • ${progress.level >= 10 ? "MAX" : progress.xp + "/ " + progress.totalForNext + " XP"} • ${getHeroTitle(progress.level)} • ${ability.name}: ${ability.description} • +${(progress.level - 1) * 2} upgrade bonus`;
+    perkLine.textContent = `Lv.${progress.level} • ${progress.level >= 10 ? "MAX" : progress.xp + "/" + progress.totalForNext + " XP"} • ${getHeroTitle(progress.level)} • ${ability.name}: ${ability.description} • +${(progress.level - 1) * 2} upgrade bonus`;
   }
 
   const rig = document.getElementById("character-rig");
