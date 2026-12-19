@@ -10,7 +10,7 @@
     { id:"eclipse", name:"Eclipse Citadel", subtitle:"The final signal", icon:"🌌", scene:"eclipse", topic:"technology", intro:"Break the final cipher and face the Eclipse Keeper.", boss:"The Eclipse Keeper", bossIcon:"👁️", bossLine:"The Keeper stands between you and the Lost Lexicon." }
   ];
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(_){return {};}};
-  let progress=read(); progress.completed ||= []; progress.levelIds ||= {}; progress.worldRewards ||= [];
+  let progress=read(); progress.completed ||= []; progress.levelIds ||= {}; progress.worldRewards ||= []; progress.levelRewards ||= [];
   const write=()=>localStorage.setItem(KEY,JSON.stringify(progress));
   const keyFor=(w,l)=>worlds[w].id+"-"+l;
   const done=(w,l)=>progress.completed.includes(keyFor(w,l));
@@ -91,7 +91,21 @@
       }else{
         window.setTimeout(()=>{const n=document.createElement("div");n.className="story-toast";n.textContent=key.endsWith("-10")?"BOSS DEFEATED! World restored.":"Story level complete! Next stage unlocked.";document.body.appendChild(n);setTimeout(()=>n.remove(),2600);},100);
       }
-      write();saveStore();return result;
+      const levelIndex=Number(key.split('-').pop());
+      let rewardText='';
+      if(!progress.levelRewards.includes(key)){
+        progress.levelRewards.push(key);
+        const coins=20+levelIndex*5, xp=10+levelIndex*2, rank=2;
+        store.coins=(store.coins||0)+coins; store.xp=(store.xp||0)+xp; store.rankPoints=(store.rankPoints||0)+rank;
+        rewardText=' +'+coins+' coins · +'+xp+' XP · +'+rank+' rank';
+      }
+      write();saveStore();
+      if(typeof syncHeaderUI==='function')syncHeaderUI();
+      renderMap();
+      const toast=document.createElement('div');toast.className='story-toast';
+      toast.textContent=(key.endsWith('-10')?'BOSS DEFEATED! World restored.':'Story level complete! Next stage unlocked.')+rewardText;
+      document.body.appendChild(toast);window.setTimeout(()=>toast.remove(),3200);
+      return result;
     };
     wrapped.__storyWrapped=true;window.checkLevelCompletionUI=wrapped;
   }
