@@ -423,7 +423,7 @@
         }
       }).catch(error=>console.warn("[Crossword Go auth session]",error));
       supabaseClient.auth.onAuthStateChange((event,session) => {
-        if(session && (event==="SIGNED_IN" || event==="TOKEN_REFRESHED")) syncCloud();
+        if(session && (event==="SIGNED_IN" || event==="TOKEN_REFRESHED")) window.setTimeout(()=>syncCloud(),0);
         if(!session) {
           const storage=$("profile-cloud-storage");
           if(storage) storage.textContent="On this device";
