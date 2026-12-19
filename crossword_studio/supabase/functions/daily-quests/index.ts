@@ -70,6 +70,56 @@ Deno.serve(async (req) => {
       if (claimError) return json({ error: "quest_claim_failed" }, 500);
       return json(data);
     }
+    if (body?.action === "get_achievements") {
+      const [totalResult, noHintResult, fastResult, datesResult] = await Promise.all([
+        admin.from("puzzle_attempts").select("id", { count: "exact", head: true })
+          .eq("user_id", user.id).eq("verified", true),
+        admin.from("puzzle_attempts").select("id", { count: "exact", head: true })
+          .eq("user_id", user.id).eq("verified", true).eq("hints_used", 0),
+        admin.from("puzzle_attempts").select("id", { count: "exact", head: true })
+          .eq("user_id", user.id).eq("verified", true).lte("elapsed_seconds", 180),
+        admin.from("puzzle_attempts").select("created_at")
+          .eq("user_id", user.id).eq("verified", true).order("created_at", { ascending: false }).limit(10000),
+      ]);
+      if (totalResult.error || noHintResult.error || fastResult.error || datesResult.error) {
+        return json({ error: "achievement_read_failed" }, 500);
+      }
+      const total = totalResult.count ?? 0;
+      const noHints = noHintResult.count ?? 0;
+      const fast = fastResult.count ?? 0;
+      const dates = [...new Set((datesResult.data ?? []).map((row) =>
+        new Date(row.created_at).toISOString().slice(0, 10)
+      ))].sort();
+      let currentStreak = 0;
+      let bestStreak = 0;
+      let previous = "";
+      for (const date of dates) {
+        const dayNumber = Date.parse(date + "T00:00:00.000Z") / 86400000;
+        const previousNumber = previous ? Date.parse(previous + "T00:00:00.000Z") / 86400000 : NaN;
+        currentStreak = dayNumber === previousNumber + 1 ? currentStreak + 1 : 1;
+        bestStreak = Math.max(bestStreak, currentStreak);
+        previous = date;
+      }
+      const definitions = [
+        { id: "first_clear", title: "First Victory", icon: "🏁", description: "Complete your first verified crossword.", progress: total, target: 1 },
+        { id: "puzzle_10", title: "Puzzle Veteran", icon: "🧠", description: "Complete 10 verified crosswords.", progress: total, target: 10 },
+        { id: "puzzle_50", title: "Puzzle Legend", icon: "🏆", description: "Complete 50 verified crosswords.", progress: total, target: 50 },
+        { id: "hintless_1", title: "Sharp Mind", icon: "💡", description: "Complete a crossword without using hints.", progress: noHints, target: 1 },
+        { id: "hintless_10", title: "Pure Genius", icon: "🎓", description: "Complete 10 crosswords without hints.", progress: noHints, target: 10 },
+        { id: "speedster_1", title: "Quick Thinker", icon: "⚡", description: "Finish a verified crossword in 3 minutes or less.", progress: fast, target: 1 },
+        { id: "speedster_10", title: "Lightning Mind", icon: "🚀", description: "Finish 10 verified crosswords in 3 minutes or less.", progress: fast, target: 10 },
+        { id: "streak_3", title: "Three-Day Flame", icon: "🔥", description: "Complete a verified crossword on 3 consecutive UTC days.", progress: bestStreak, target: 3 },
+        { id: "streak_7", title: "Unstoppable", icon: "🌟", description: "Complete a verified crossword on 7 consecutive UTC days.", progress: bestStreak, target: 7 },
+      ];
+      return json({
+        achievements: definitions.map((item) => ({
+          ...item, unlocked: item.progress >= item.target,
+          progress: Math.min(item.progress, item.target),
+        })),
+        unlocked: definitions.filter((item) => item.progress >= item.target).length,
+        total: definitions.length,
+      });
+    }
     return json({ error: "unsupported_action" }, 400);
   } catch (error) {
     console.error("daily-quests failed", error instanceof Error ? error.message : "unknown");

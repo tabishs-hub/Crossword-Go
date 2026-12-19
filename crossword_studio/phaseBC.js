@@ -88,13 +88,19 @@
   }
   function authPanel() {
     addPanel("cg-cloud-account", `<div class="panel-head"><h2>Account & Cloud Save</h2><span class="pill-badge" id="cg-cloud-status">Checking…</span></div>
-      <p class="muted-copy">Create an account or sign in. Email accounts must confirm their address before cloud rewards are enabled.</p>
-      <label class="field-label" for="cg-email">Email address</label><input class="text-input" id="cg-email" type="email" placeholder="you@example.com" autocomplete="email" required>
-      <label class="field-label" for="cg-password">Password</label><input class="text-input" id="cg-password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
-      <div class="cg-inline-actions"><button id="cg-signup" class="primary" type="button">Create account</button><button id="cg-login" class="cg-secondary" type="button">Sign in</button></div>
-      <div class="cg-inline-actions"><button id="cg-resend" class="cg-secondary" type="button">Resend confirmation</button><button id="cg-reset" class="cg-secondary" type="button">Forgot password?</button></div>
-      <div class="cg-inline-actions"><button id="cg-magic-link" class="cg-secondary" type="button">Email magic link</button><button id="cg-google" class="cg-secondary" type="button">Continue with Google</button></div>
-      <div class="cg-inline-actions"><button id="cg-signout" class="cg-secondary" type="button" hidden>Sign out</button><button id="cg-guest" class="cg-secondary" type="button">Continue as guest</button></div>
+      <div id="cg-auth-entry">
+        <p class="muted-copy">Create an account or sign in. Email accounts must confirm their address before cloud rewards are enabled.</p>
+        <label class="field-label" for="cg-email">Email address</label><input class="text-input" id="cg-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <label class="field-label" for="cg-password">Password</label><input class="text-input" id="cg-password" type="password" placeholder="At least 8 characters" autocomplete="current-password">
+        <div class="cg-inline-actions"><button id="cg-signup" class="primary" type="button">Create account</button><button id="cg-login" class="cg-secondary" type="button">Sign in</button></div>
+        <div class="cg-inline-actions"><button id="cg-resend" class="cg-secondary" type="button">Resend confirmation</button><button id="cg-reset" class="cg-secondary" type="button">Forgot password?</button></div>
+        <div class="cg-inline-actions"><button id="cg-magic-link" class="cg-secondary" type="button">Email magic link</button><button id="cg-google" class="cg-secondary" type="button">Continue with Google</button></div>
+        <button id="cg-guest" class="cg-secondary" type="button">Continue as guest</button>
+      </div>
+      <div id="cg-auth-session" hidden>
+        <p class="muted-copy">Currently signed in as <strong id="cg-current-account"></strong>.</p>
+        <div class="cg-inline-actions"><button id="cg-signout" class="cg-secondary" type="button">Sign out</button><button id="cg-switch-account" class="primary" type="button">Sign in with another account</button></div>
+      </div>
       <div id="cg-recovery-panel" hidden><label class="field-label" for="cg-new-password">New password</label><input class="text-input" id="cg-new-password" type="password" autocomplete="new-password" placeholder="At least 8 characters"><button id="cg-save-password" class="primary" type="button">Save new password</button></div>
       <p id="cg-auth-feedback" class="feedback-note" aria-live="polite" role="status"></p>
       <small class="muted-copy">Your sign-in session is saved in this browser. Guest progress stays on this device; cloud rewards require a confirmed account.</small>`, "main");
@@ -114,14 +120,18 @@
       if(error) throw error;
       const session=data?.session;
       if(!session){
-        status.textContent="Signed out"; $("cg-signout").hidden=true;
+        status.textContent="Signed out";
+        $("cg-auth-entry").hidden=false;
+        $("cg-auth-session").hidden=true;
         if(message) feedback.textContent=message;
         return;
       }
       const user=session.user;
       const confirmed=!!(user.email_confirmed_at||user.confirmed_at||user.app_metadata?.provider==="google");
       status.textContent=confirmed?"Signed in · verified":"Signed in · verify email";
-      $("cg-signout").hidden=false;
+      $("cg-auth-entry").hidden=true;
+      $("cg-auth-session").hidden=false;
+      $("cg-current-account").textContent=user.email||user.user_metadata?.full_name||"Connected account";
       feedback.textContent=confirmed?("Signed in as "+(user.email||"your account")+". Session saved in this browser."):("Signed in, but email confirmation is still required for cloud rewards. Check your inbox or resend confirmation.");
       if(confirmed) await syncCloud();
     };
@@ -185,11 +195,19 @@
       feedback.textContent="Password updated successfully. You are signed in.";
       await showAuth();
     });
-    $("cg-signout").onclick=()=>run(["cg-signout"],async()=>{
-      const {error}=await supabaseClient.auth.signOut();
+    const leaveAccount=async(message)=>{
+      const {error}=await supabaseClient.auth.signOut({scope:"local"});
       if(error) throw error;
-      feedback.textContent="Signed out. Your local game progress has not been deleted.";
-      await showAuth();
+      $("cg-email").value="";
+      $("cg-password").value="";
+      await showAuth(message);
+    };
+    $("cg-signout").onclick=()=>run(["cg-signout","cg-switch-account"],async()=>{
+      await leaveAccount("You are signed out. Your local game progress has not been deleted.");
+    });
+    $("cg-switch-account").onclick=()=>run(["cg-signout","cg-switch-account"],async()=>{
+      await leaveAccount("Previous account signed out. Enter the other account's details or choose Google to continue.");
+      $("cg-email").focus();
     });
   }
   const mergeRecent = (remote, local, limit) => [...new Set([
@@ -405,12 +423,60 @@
     await load();
     supabaseClient.auth.onAuthStateChange(()=>{load();});
   }
+
+  async function verifiedAchievementsPanel() {
+    const panel = addPanel("cg-verified-achievements", `
+      <div class="profile-card-heading"><div><span class="eyebrow">ACCOUNT PROGRESSION</span><h2>Verified achievements</h2></div><span class="editor-icon">🏆</span></div>
+      <p class="muted-copy">These milestones are calculated from completed, server-verified crosswords. They follow your account across devices.</p>
+      <p id="cg-achievement-status" class="feedback-note" aria-live="polite">Checking account…</p>
+      <div id="cg-verified-achievement-grid" class="achievement-grid"></div>
+      <button id="cg-achievement-refresh" class="cg-secondary" type="button">Refresh achievements</button>`, "main");
+    if (!panel) return;
+    const status = $("cg-achievement-status");
+    const grid = $("cg-verified-achievement-grid");
+    const count = $("achievement-count");
+    const load = async () => {
+      grid.replaceChildren();
+      if (!supabaseClient) { status.textContent = "Cloud connection is unavailable. Local achievements remain available."; return; }
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) { status.textContent = "Sign in with a verified account to see achievements earned from cloud puzzles."; return; }
+      status.textContent = "Loading verified achievements…";
+      const { data, error } = await supabaseClient.functions.invoke("daily-quests", { body: { action: "get_achievements" } });
+      if (error || data?.error || !Array.isArray(data?.achievements)) {
+        status.textContent = "Verified achievements are temporarily unavailable. Refresh to try again.";
+        return;
+      }
+      data.achievements.forEach((achievement) => {
+        const card = document.createElement("article");
+        card.className = "achievement-card " + (achievement.unlocked ? "earned" : "locked");
+        const icon = document.createElement("div");
+        icon.className = "achievement-icon";
+        icon.textContent = achievement.unlocked ? achievement.icon : "🔒";
+        const title = document.createElement("strong");
+        title.textContent = achievement.title;
+        const description = document.createElement("span");
+        description.textContent = achievement.description;
+        const progress = document.createElement("small");
+        progress.textContent = Math.min(achievement.progress, achievement.target) + " / " + achievement.target;
+        const state = document.createElement("small");
+        state.textContent = achievement.unlocked ? "UNLOCKED · VERIFIED" : "LOCKED";
+        card.append(icon, title, description, progress, state);
+        grid.appendChild(card);
+      });
+      if (count) count.textContent = String(data.unlocked);
+      status.textContent = data.unlocked + " of " + data.total + " account achievements unlocked.";
+    };
+    $("cg-achievement-refresh").addEventListener("click", load);
+    await load();
+    if (supabaseClient) supabaseClient.auth.onAuthStateChange(() => { load(); });
+  }
   function init() {
     const path=location.pathname.split("/").pop();
     if(path==="index.html" || path==="") onboarding();
     if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") companionPanel();
+    if(path==="achievements.html") verifiedAchievementsPanel();
     if(path==="login.html") authPanel();
     if(path!=="login.html" && supabaseClient) {
       supabaseClient.auth.getSession().then(({data}) => {
