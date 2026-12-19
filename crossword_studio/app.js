@@ -811,6 +811,7 @@ function resetDailyQuestState() {
   }
   if (typeof store.heroQuestProgress !== "number" || !Number.isFinite(store.heroQuestProgress)) store.heroQuestProgress = 0;
   if (typeof store.heroQuestClaimed !== "boolean") store.heroQuestClaimed = false;
+  if (!CHARACTERS.some(ch => ch.id === store.heroQuestHeroId)) store.heroQuestHeroId = store.selectedCharId;
   saveStore();
 }
 const DAILY_QUESTS = [
@@ -842,7 +843,7 @@ function getHeroDailyQuest(ch = getChar()) {
 
 function progressHeroDailyQuest(ch, combo, word, firstWord) {
   resetDailyQuestState();
-  if (store.heroQuestClaimed) return;
+  if (store.heroQuestClaimed || ch.id !== store.heroQuestHeroId) return;
   const quest = getHeroDailyQuest(ch);
   if (!quest.qualifies(combo, word, firstWord)) return;
   store.heroQuestProgress = Math.min(quest.target, store.heroQuestProgress + 1);
