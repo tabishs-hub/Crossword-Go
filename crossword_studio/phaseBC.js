@@ -378,7 +378,7 @@
       status.textContent="Loading verified quests…"; list.replaceChildren();
       const {data:{session}}=await supabaseClient.auth.getSession();
       if(!session){status.textContent="Sign in with a verified account to unlock server-backed quests. Your local practice quests remain available.";return;}
-      const {data,error}=await supabaseClient.functions.invoke("submit-puzzle",{body:{action:"get_quests"}});
+      const {data,error}=await supabaseClient.functions.invoke("daily-quests",{body:{action:"get_quests"}});
       if(error||data?.error){status.textContent="Cloud quests are temporarily unavailable.";return;}
       (data.quests||[]).forEach(q=>{
         const card=document.createElement("article"); card.className="cg-cloud-quest";
@@ -392,7 +392,7 @@
         claim.disabled=q.claimed||q.progress<q.target;
         claim.addEventListener("click",async()=>{
           claim.disabled=true; claim.textContent="Claiming…";
-          const {data:result,error:claimError}=await supabaseClient.functions.invoke("submit-puzzle",{body:{action:"claim_quest",quest_id:q.id}});
+          const {data:result,error:claimError}=await supabaseClient.functions.invoke("daily-quests",{body:{action:"claim_quest",quest_id:q.id}});
           if(claimError||result?.error){status.textContent="Reward claim failed. Refresh and try again.";claim.disabled=false;claim.textContent="Claim reward";return;}
           status.textContent=result?.duplicate?"This reward was already claimed.":"Reward added to your cloud account.";
           await load();
