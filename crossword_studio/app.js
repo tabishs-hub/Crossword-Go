@@ -1016,7 +1016,7 @@ async function savePlayerProfile() {
   renderProfilePage();
   if (photoInput) photoInput.value = "";
   if (coverInput) coverInput.value = "";
-  if (feedback) feedback.textContent = "Profile saved on this device.";
+  if (feedback) feedback.textContent = "Profile saved on this device. Sign in to sync your profile across devices.";
 }
 
 function resizeProfilePhoto(file) {
