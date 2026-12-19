@@ -672,6 +672,20 @@ function getChar(id = store.selectedCharId) {
   return CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
 }
 
+function getHeroAbility(ch) {
+  const style = ch?.style || "";
+  const groups = {
+    "combo": ["Energetic", "Bright", "Lively", "Radiant", "Spirited"],
+    "long": ["Analytical", "Sharp", "Composed", "Methodical", "Alert"],
+    "first": ["Curious", "Mystic", "Graceful", "Poised", "Regal"],
+    "streak": ["Bold", "Grounded", "Driven", "Steady", "Veteran"]
+  };
+  if (groups.combo.includes(style)) return { name: "Momentum", description: "+5 coins on every third combo word", bonus: (combo) => combo > 0 && combo % 3 === 0 ? 5 : 0 };
+  if (groups.long.includes(style)) return { name: "Pattern Finder", description: "+5 coins for words with 6+ letters", bonus: (_combo, word) => (word?.word?.length || 0) >= 6 ? 5 : 0 };
+  if (groups.first.includes(style)) return { name: "First Insight", description: "+5 coins for the first word in each puzzle", bonus: (_combo, _word, firstWord) => firstWord ? 5 : 0 };
+  return { name: "Comeback Drive", description: "+5 coins when your combo reaches 3", bonus: (combo) => combo === 3 ? 5 : 0 };
+}
+
 function isUnlocked(id) {
   return store.unlockedIds.includes(id);
 }
@@ -1154,7 +1168,10 @@ function refreshCharacterUI(line, mood) {
   if (badge) badge.textContent = `${ch.gender} • ${ch.style}`;
   if (slotTag) slotTag.textContent = ch.cost === 0 ? `#${idx} FREE` : unlocked ? `#${idx} READY` : `#${idx} 🔒 ${ch.cost}🪙`;
   if (nameLabel) nameLabel.textContent = ch.name;
-  if (perkLine) perkLine.textContent = `Perk: ${ch.perk}`;
+  if (perkLine) {
+    const ability = getHeroAbility(ch);
+    perkLine.textContent = `Perk: ${ch.perk} • ${ability.name}: ${ability.description}`;
+  }
 
   const rig = document.getElementById("character-rig");
   if (rig) {
@@ -1406,14 +1423,17 @@ function handleLetterInput(ch) {
     } else {
       store.comboCount += 1;
       const activeCh = getChar();
-      const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep);
       const firstSolve = recordWordSolved(lvl, newlySolved);
+      const ability = getHeroAbility(activeCh);
+      const abilityBonus = firstSolve ? ability.bonus(store.comboCount, newlySolved, store.playerStats.wordsSolved === 1) : 0;
+      const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep) + abilityBonus;
       if (firstSolve) {
         progressDailyQuest("words", 1);
         store.coins += earned;
         recordCoinEarning(earned);
       }
-      refreshCharacterUI(firstSolve ? `Solved ${newlySolved.word}! +${earned} coins (Combo x${store.comboCount}).` : `Solved ${newlySolved.word}! This word's reward was already claimed.`, "happy");
+      const abilityNote = abilityBonus ? ` (${ability.name} +${abilityBonus})` : "";
+      refreshCharacterUI(firstSolve ? `Solved ${newlySolved.word}! +${earned} coins${abilityNote} (Combo x${store.comboCount}).` : `Solved ${newlySolved.word}! This word's reward was already claimed.`, "happy");
     }
     cloudSubmitAttempted = false;
   }
