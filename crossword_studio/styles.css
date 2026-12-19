@@ -1349,3 +1349,16 @@ body.page-discover{background:linear-gradient(145deg,#ffe0d5,#ffad91 55%,#e98577
 .quest-refresh{background:#fff0d5;padding:8px 12px;border-radius:99px;font-weight:900;color:#9b5d2d}
 @media(max-width:700px){.daily-quest-list{grid-template-columns:1fr}.quest-task p{min-height:0}.page-quests .rank-season-card,.page-quests .daily-quest-section{padding:17px}}
 .profile-rank-card{margin:0 0 20px;background:linear-gradient(145deg,#fff7df,#ffe3a8);border:2px solid #fff;border-radius:24px;padding:20px;box-shadow:0 7px 0 #e0b66e;color:#71451e}.profile-rank-card p{font-weight:800;margin:0 0 8px}.profile-rank-card small{color:#936744}
+
+
+/* Phase 15: functional, accessible puzzle options popover */
+.page-play .game-hud{position:relative;z-index:30}
+.page-play .game-hud .hud-options{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.page-play .game-hud .hud-options[aria-expanded="true"]{background:#d4e6ff;box-shadow:inset 0 0 0 2px #83afe9}
+.page-play .hud-options svg,.page-play .hud-menu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page-play .hud-menu{display:none;position:absolute;z-index:120;right:10px;top:calc(100% - 2px);width:min(245px,calc(100vw - 34px));padding:8px;background:#fff;border:1px solid #cbdcf3;border-radius:16px;box-shadow:0 14px 34px #18365b35;flex-direction:column;gap:5px}
+.page-play .hud-menu.open{display:flex}
+.page-play .game-hud .hud-menu button{display:flex;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:44px;padding:10px 12px;border-radius:10px;background:#f1f6ff;color:#24436d;text-align:left;font-size:.88rem;font-weight:850;cursor:pointer}
+.page-play .game-hud .hud-menu button:hover,.page-play .game-hud .hud-menu button:focus-visible{background:#dceaff;outline:2px solid #7eaae5;outline-offset:1px}
+.page-play .hud-menu button svg{flex:0 0 20px}
+@media(max-width:560px){.page-play .hud-menu{position:fixed;top:auto;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));width:min(260px,calc(100vw - 24px));max-height:55vh;overflow-y:auto}.page-play .game-hud .hud-options{flex:0 0 auto}}

@@ -400,15 +400,70 @@
     const dir = mk('', I.swap, 'Switch direction', 'toggleDir');
     if (dirLabel) { dirLabel.style.display = 'none'; dir.appendChild(dirLabel); }
     hud.appendChild(dir);
-    hud.appendChild(mk('hud-hint', I.bulb, 'Hint', 'showWordHint'));
-    const more = document.createElement('button'); more.className = 'hud-options'; more.setAttribute('aria-label', 'Options'); more.title = 'Options'; more.innerHTML = I.more + '<span>Options</span>'; hud.appendChild(more);
-    const menu = document.createElement('div'); menu.className = 'hud-menu';
-    const mi = (icon, label, fn, confirmMsg) => { const b = document.createElement('button'); b.innerHTML = icon + '<span>' + label + '</span>'; b.addEventListener('click', () => { menu.classList.remove('open'); if (confirmMsg && !confirm(confirmMsg)) return; call(fn)(); }); return b; };
-    menu.append(mi(I.sparkle, 'Reveal letter', 'revealLetter'), mi(I.check, 'Check word', 'checkWord'), mi(I.flag, 'Finish puzzle', 'checkAll', 'Check the whole puzzle now?'), mi(I.trash, 'Clear grid', 'clearGrid', 'Clear every letter?'));
+    hud.appendChild(mk('hud-hint', I.bulb, 'Hint · 15 coins', 'showWordHint'));
+    const more = document.createElement('button');
+    more.className = 'hud-options';
+    more.type = 'button';
+    more.setAttribute('aria-label', 'Open puzzle options');
+    more.setAttribute('aria-expanded', 'false');
+    more.setAttribute('aria-controls', 'puzzle-options-menu');
+    more.title = 'Puzzle options';
+    more.innerHTML = I.more + '<span>Options</span>';
+    hud.appendChild(more);
+    const menu = document.createElement('div');
+    menu.className = 'hud-menu';
+    menu.id = 'puzzle-options-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'Puzzle options');
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      more.setAttribute('aria-expanded', 'false');
+    };
+    const openMenu = () => {
+      menu.classList.add('open');
+      more.setAttribute('aria-expanded', 'true');
+    };
+    const mi = (icon, label, fn, confirmMsg) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.innerHTML = icon + '<span>' + label + '</span>';
+      b.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (confirmMsg && !window.confirm(confirmMsg)) return;
+        const action = window[fn];
+        if (typeof action !== 'function') {
+          toast(label + ' is unavailable right now.');
+          return;
+        }
+        closeMenu();
+        action();
+      });
+      return b;
+    };
+    menu.append(
+      mi(I.sparkle, 'Reveal letter', 'revealLetter'),
+      mi(I.check, 'Check word', 'checkWord'),
+      mi(I.flag, 'Check whole puzzle', 'checkAll', 'Check the whole puzzle now?'),
+      mi(I.trash, 'Clear grid', 'clearGrid', 'Clear every letter?')
+    );
     hud.appendChild(menu);
-    more.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('open'); });
-    document.addEventListener('click', () => menu.classList.remove('open'));
-    document.querySelectorAll('.hud-menu button svg, .hud-menu button span').forEach(n => { n.style.fontSize = '.9rem'; });
+    more.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.classList.contains('open') ? closeMenu() : openMenu();
+    });
+    menu.addEventListener('click', event => event.stopPropagation());
+    document.addEventListener('click', event => {
+      if (!menu.contains(event.target) && !more.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.classList.contains('open')) {
+        closeMenu();
+        more.focus();
+      }
+    });
     // timer mirror
     setInterval(() => { const t = $('#timer-text'), h = $('#hud-time'); if (t && h) h.textContent = t.textContent; }, 400);
     try { window.syncHeaderUI(); } catch (e) {}
