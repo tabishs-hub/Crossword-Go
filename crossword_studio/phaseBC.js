@@ -220,12 +220,13 @@
       if (pRead) throw pRead;
       if (sRead) throw sRead;
       cloudSyncApplying = true;
-      if (profile) {
-        if (st) {
-          st.playerName = profile.display_name || st.playerName || "Puzzle Explorer";
-          st.playerAvatar = profile.avatar || st.playerAvatar || "🧩";
-          st.playerBio = profile.bio || "";
-        }
+      if (profile && st) {
+        const localName = String(st.playerName || "");
+        const localAvatar = String(st.playerAvatar || "");
+        const localBio = String(st.playerBio || "");
+        st.playerName = localName && localName !== "Puzzle Explorer" ? localName : (profile.display_name || "Puzzle Explorer");
+        st.playerAvatar = localAvatar && localAvatar !== "🧩" ? localAvatar : (profile.avatar || "🧩");
+        st.playerBio = localBio || profile.bio || "";
       }
       const remote = saveRow?.save_data || {};
       if (st) {
@@ -411,6 +412,24 @@
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") companionPanel();
     if(path==="login.html") authPanel();
+    if(path!=="login.html" && supabaseClient) {
+      supabaseClient.auth.getSession().then(({data}) => {
+        if(data?.session) syncCloud();
+        else {
+          const storage=$("profile-cloud-storage");
+          if(storage) storage.textContent="On this device";
+          const note=$("profile-cloud-note");
+          if(note) note.textContent="Sign in to sync your player profile and AI crossword history across devices. Profile images stay on this device.";
+        }
+      }).catch(error=>console.warn("[Crossword Go auth session]",error));
+      supabaseClient.auth.onAuthStateChange((event,session) => {
+        if(session && (event==="SIGNED_IN" || event==="TOKEN_REFRESHED")) syncCloud();
+        if(!session) {
+          const storage=$("profile-cloud-storage");
+          if(storage) storage.textContent="On this device";
+        }
+      });
+    }
     bindCompletion();
     addEvent("install_or_visit",{page:path||"home"});
   }
