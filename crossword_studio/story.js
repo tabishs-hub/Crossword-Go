@@ -69,6 +69,16 @@
     const hp=Math.max(0,Math.round((total-solved)/total*100));
     const fill=card.querySelector(".boss-health-fill"),value=card.querySelector(".boss-health-value");
     if(fill)fill.style.width=hp+"%";if(value)value.textContent=hp+"%";
+    const previous=card.dataset.lastHp;
+    if(previous!==undefined&&hp<Number(previous)){
+      card.classList.remove("boss-hit");void card.offsetWidth;card.classList.add("boss-hit");
+      const avatar=card.querySelector(".boss-avatar");
+      if(avatar){avatar.classList.remove("boss-flinch");void avatar.offsetWidth;avatar.classList.add("boss-flinch");}
+      const burst=document.createElement("span");burst.className="boss-damage-pop";burst.textContent=hp===0?"SHIELD BROKEN!":"−"+(Number(previous)-hp)+"%";
+      card.querySelector(".boss-art")?.appendChild(burst);window.setTimeout(()=>burst.remove(),850);
+      window.setTimeout(()=>card.classList.remove("boss-hit"),420);
+    }
+    card.dataset.lastHp=String(hp);
     card.classList.toggle("boss-defeated",hp===0);
     const hint=card.querySelector(".boss-hint");if(hint)hint.textContent=hp===0?"Shield broken — the world is saved!":"Each completed clue deals one hit · "+solved+"/"+total+" hits";
   }

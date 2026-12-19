@@ -1016,7 +1016,7 @@ async function savePlayerProfile() {
   renderProfilePage();
   if (photoInput) photoInput.value = "";
   if (coverInput) coverInput.value = "";
-  if (feedback) feedback.textContent = "Profile saved on this device.";
+  if (feedback) feedback.textContent = "Profile saved on this device. Sign in to sync your profile across devices.";
 }
 
 function resizeProfilePhoto(file) {
@@ -2216,7 +2216,26 @@ async function playAICrossword() {
   try {
     const { data: { session } } = await client.auth.getSession();
     if (!session) throw new Error("Sign in with a verified account to generate an AI crossword.");
-    const { data, error } = await client.functions.invoke("generate-crossword", { body: { topic, difficulty } });
+    if (!store.playerSeed) {
+      store.playerSeed = `player_${Math.random().toString(36).slice(2)}_${Date.now().toString(36)}`;
+      saveStore();
+    }
+    const recentAnswers = [...new Set([
+      ...(Array.isArray(store.generatedWordHistory) ? store.generatedWordHistory : []),
+      ...(Array.isArray(store.aiWordBank) ? store.aiWordBank.map(entry => entry?.[0]) : [])
+    ].map(word => String(word || "").toUpperCase().replace(/[^A-Z]/g, "")).filter(Boolean))].slice(-90);
+    const recentPuzzleSets = (Array.isArray(store.generatedPuzzleHistory) ? store.generatedPuzzleHistory : [])
+      .slice(-12).map(signature => String(signature).slice(0, 600));
+    const { data, error } = await client.functions.invoke("generate-crossword", {
+      body: {
+        topic, difficulty,
+        playerSeed: store.playerSeed,
+        generationNonce: `${Date.now()}_${Math.random().toString(36).slice(2)}`,
+        recentAnswers,
+        recentPuzzleSets,
+        playerLevel: (() => { try { return getPlayerLevel(); } catch (_) { return 1; } })()
+      }
+    });
     if (error) {
       let detail = data?.error || error.message || "";
       try { const payload = await error.context?.clone?.().json(); detail = payload?.error || detail; } catch (_) {}

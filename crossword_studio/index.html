@@ -14,5 +14,5 @@
 <nav class="bottom-game-nav" aria-label="Game navigation"><a class="selected" href="index.html"><span>🏠</span>HOME</a><a href="play.html"><span>▶️</span>PLAY</a><a href="daily.html"><span>📋</span>QUESTS</a><a href="profile.html"><span>👤</span>PROFILE</a></nav>
 <script src="app.js"></script><script src="premium.js"></script><script>syncHeaderUI();document.getElementById('home-player').textContent=store.playerName;const homeAvatar=document.getElementById('home-avatar');if(store.playerPhoto){homeAvatar.replaceChildren();const photo=document.createElement('img');photo.src=store.playerPhoto;photo.alt='Your profile picture';homeAvatar.appendChild(photo);}else{homeAvatar.textContent=store.playerAvatar;}document.getElementById('home-level').textContent=`Level ${getPlayerLevel()} · ${store.xp} XP`;document.getElementById('coin-balance').textContent=store.coins;document.getElementById('streak-count').textContent=store.streak;const completed=Number(store.playerStats?.puzzlesCompleted||0);renderRankPanel();</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="phaseBC.js"></script>
+<script src="phaseBC.js?v=phase12-cloud-save"></script>
 </body></html>
