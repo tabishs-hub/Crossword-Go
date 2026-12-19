@@ -579,6 +579,10 @@ const store = {
   wordRewards: [],
   rankPoints: 0,
   dailyQuestDate: null,
+  heroQuestDate: null,
+  heroQuestProgress: 0,
+  heroQuestClaimed: false,
+  heroQuestHeroId: "c01",
   dailyQuestProgress: { words: 0, puzzle: 0, daily: 0 },
   dailyQuestClaims: []
 };
@@ -798,8 +802,16 @@ function resetDailyQuestState() {
     store.dailyQuestDate = today;
     store.dailyQuestProgress = { words: 0, puzzle: 0, daily: 0 };
     store.dailyQuestClaims = [];
-    saveStore();
   }
+  if (store.heroQuestDate !== today) {
+    store.heroQuestDate = today;
+    store.heroQuestProgress = 0;
+    store.heroQuestClaimed = false;
+    store.heroQuestHeroId = store.selectedCharId;
+  }
+  if (typeof store.heroQuestProgress !== "number" || !Number.isFinite(store.heroQuestProgress)) store.heroQuestProgress = 0;
+  if (typeof store.heroQuestClaimed !== "boolean") store.heroQuestClaimed = false;
+  saveStore();
 }
 const DAILY_QUESTS = [
   { id: "words", title: "Word Hunter", desc: "Solve 5 crossword words", target: 5, reward: 35, points: 15 },
@@ -814,6 +826,47 @@ function progressDailyQuest(id, amount = 1) {
   saveStore();
   renderDailyQuests();
 }
+function getHeroDailyQuest(ch = getChar()) {
+  const style = ch.style;
+  if (["Energetic", "Bright", "Lively", "Radiant", "Spirited"].includes(style)) {
+    return { title: "Combo Charge", desc: "Solve words when your combo reaches a multiple of 3.", target: 3, qualifies: combo => combo > 0 && combo % 3 === 0 };
+  }
+  if (["Analytical", "Sharp", "Composed", "Methodical", "Alert"].includes(style)) {
+    return { title: "Long-Word Hunt", desc: "Solve 6-letter (or longer) words.", target: 3, qualifies: (_combo, word) => (word?.word?.length || 0) >= 6 };
+  }
+  if (["Curious", "Mystic", "Graceful", "Poised", "Regal"].includes(style)) {
+    return { title: "First Discovery", desc: "Be the first to solve a word in a puzzle.", target: 3, qualifies: (_combo, _word, firstWord) => firstWord };
+  }
+  return { title: "Comeback Streak", desc: "Reach a 3-word combo.", target: 3, qualifies: combo => combo === 3 };
+}
+
+function progressHeroDailyQuest(ch, combo, word, firstWord) {
+  resetDailyQuestState();
+  if (store.heroQuestClaimed) return;
+  const quest = getHeroDailyQuest(ch);
+  if (!quest.qualifies(combo, word, firstWord)) return;
+  store.heroQuestProgress = Math.min(quest.target, store.heroQuestProgress + 1);
+  store.heroQuestHeroId = ch.id;
+  saveStore();
+  renderDailyQuests();
+}
+
+function claimHeroDailyQuest() {
+  resetDailyQuestState();
+  const ch = getChar(store.heroQuestHeroId || store.selectedCharId);
+  const quest = getHeroDailyQuest(ch);
+  if (store.heroQuestClaimed || store.heroQuestProgress < quest.target) return;
+  store.heroQuestClaimed = true;
+  store.coins += 40;
+  store.xp += 20;
+  recordCoinEarning(40);
+  awardRankPoints(20, quest.title);
+  saveStore();
+  syncHeaderUI();
+  renderDailyQuests();
+  refreshCharacterUI(`${ch.name}'s quest complete! +40 coins and +20 rank points.`, "happy");
+}
+
 function claimDailyQuest(id) {
   resetDailyQuestState();
   const q = DAILY_QUESTS.find(x => x.id === id);
@@ -854,6 +907,18 @@ function renderDailyQuests() {
       const btn = document.createElement("button"); btn.className = "primary"; btn.textContent = claimed ? "Claimed" : progress >= q.target ? "Claim reward" : "In progress"; btn.disabled = claimed || progress < q.target; btn.onclick = () => claimDailyQuest(q.id);
       card.append(title, desc, bar, status, btn); host.appendChild(card);
     });
+    const hero = getChar(store.heroQuestHeroId || store.selectedCharId);
+    const heroQuest = getHeroDailyQuest(hero);
+    const heroProgress = Math.min(heroQuest.target, store.heroQuestProgress || 0);
+    const heroClaimed = !!store.heroQuestClaimed;
+    const heroCard = document.createElement("article"); heroCard.className = "quest-task";
+    const heroTitle = document.createElement("h3"); heroTitle.textContent = `${heroClaimed ? "✅" : "⭐"} ${hero.name}'s Hero Quest`;
+    const heroDesc = document.createElement("p"); heroDesc.textContent = `${heroQuest.title}: ${heroQuest.desc}`;
+    const heroBar = document.createElement("div"); heroBar.className = "quest-progress"; heroBar.innerHTML = "<span></span>";
+    heroBar.querySelector("span").style.width = `${heroProgress / heroQuest.target * 100}%`;
+    const heroStatus = document.createElement("small"); heroStatus.textContent = `${heroProgress}/${heroQuest.target} · 40 coins · 20 RP`;
+    const heroBtn = document.createElement("button"); heroBtn.className = "primary"; heroBtn.textContent = heroClaimed ? "Claimed" : heroProgress >= heroQuest.target ? "Claim reward" : "In progress"; heroBtn.disabled = heroClaimed || heroProgress < heroQuest.target; heroBtn.onclick = claimHeroDailyQuest;
+    heroCard.append(heroTitle, heroDesc, heroBar, heroStatus, heroBtn); host.appendChild(heroCard);
   }
   renderRankPanel();
   const streak = document.getElementById("daily-streak-val"); if (streak) streak.textContent = `${store.streak} days`;
@@ -1478,6 +1543,7 @@ function handleLetterInput(ch) {
       const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep) + abilityBonus;
       if (firstSolve) {
         addHeroXP(activeCh.id, 10);
+        progressHeroDailyQuest(activeCh, store.comboCount, newlySolved, firstWordInPuzzle);
         progressDailyQuest("words", 1);
         store.coins += earned;
         recordCoinEarning(earned);
