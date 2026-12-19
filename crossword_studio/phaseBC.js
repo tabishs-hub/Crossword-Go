@@ -405,12 +405,60 @@
     await load();
     supabaseClient.auth.onAuthStateChange(()=>{load();});
   }
+
+  async function verifiedAchievementsPanel() {
+    const panel = addPanel("cg-verified-achievements", `
+      <div class="profile-card-heading"><div><span class="eyebrow">ACCOUNT PROGRESSION</span><h2>Verified achievements</h2></div><span class="editor-icon">🏆</span></div>
+      <p class="muted-copy">These milestones are calculated from completed, server-verified crosswords. They follow your account across devices.</p>
+      <p id="cg-achievement-status" class="feedback-note" aria-live="polite">Checking account…</p>
+      <div id="cg-verified-achievement-grid" class="achievement-grid"></div>
+      <button id="cg-achievement-refresh" class="cg-secondary" type="button">Refresh achievements</button>`, "main");
+    if (!panel) return;
+    const status = $("cg-achievement-status");
+    const grid = $("cg-verified-achievement-grid");
+    const count = $("achievement-count");
+    const load = async () => {
+      grid.replaceChildren();
+      if (!supabaseClient) { status.textContent = "Cloud connection is unavailable. Local achievements remain available."; return; }
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (!session) { status.textContent = "Sign in with a verified account to see achievements earned from cloud puzzles."; return; }
+      status.textContent = "Loading verified achievements…";
+      const { data, error } = await supabaseClient.functions.invoke("daily-quests", { body: { action: "get_achievements" } });
+      if (error || data?.error || !Array.isArray(data?.achievements)) {
+        status.textContent = "Verified achievements are temporarily unavailable. Refresh to try again.";
+        return;
+      }
+      data.achievements.forEach((achievement) => {
+        const card = document.createElement("article");
+        card.className = "achievement-card " + (achievement.unlocked ? "earned" : "locked");
+        const icon = document.createElement("div");
+        icon.className = "achievement-icon";
+        icon.textContent = achievement.unlocked ? achievement.icon : "🔒";
+        const title = document.createElement("strong");
+        title.textContent = achievement.title;
+        const description = document.createElement("span");
+        description.textContent = achievement.description;
+        const progress = document.createElement("small");
+        progress.textContent = Math.min(achievement.progress, achievement.target) + " / " + achievement.target;
+        const state = document.createElement("small");
+        state.textContent = achievement.unlocked ? "UNLOCKED · VERIFIED" : "LOCKED";
+        card.append(icon, title, description, progress, state);
+        grid.appendChild(card);
+      });
+      if (count) count.textContent = String(data.unlocked);
+      status.textContent = data.unlocked + " of " + data.total + " account achievements unlocked.";
+    };
+    $("cg-achievement-refresh").addEventListener("click", load);
+    await load();
+    if (supabaseClient) supabaseClient.auth.onAuthStateChange(() => { load(); });
+  }
   function init() {
     const path=location.pathname.split("/").pop();
     if(path==="index.html" || path==="") onboarding();
     if(path==="daily.html") { dailyExtras(); leaderboardPanel(); cloudQuestPanel(); }
     if(path==="profile.html") leaderboardPanel();
     if(path==="profile.html") companionPanel();
+    if(path==="achievements.html") verifiedAchievementsPanel();
     if(path==="login.html") authPanel();
     if(path!=="login.html" && supabaseClient) {
       supabaseClient.auth.getSession().then(({data}) => {
