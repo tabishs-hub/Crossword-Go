@@ -19,6 +19,10 @@
   };
   const supaConfig = window.CROSSWORD_SUPABASE_CONFIG || {};
   let supabaseClient = null;
+  let cloudHydrated = false;
+  let cloudSyncApplying = false;
+  let cloudSyncTimer = null;
+  let cloudSyncBusy = false;
   if (supaConfig.url && supaConfig.anonKey && window.supabase?.createClient) {
     supabaseClient = window.supabase.createClient(supaConfig.url, supaConfig.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
   }
@@ -188,16 +192,127 @@
       await showAuth();
     });
   }
+  const mergeRecent = (remote, local, limit) => [...new Set([
+    ...(Array.isArray(remote) ? remote : []), ...(Array.isArray(local) ? local : [])
+  ].filter(value => typeof value === "string" && value.length <= 600))].slice(-limit);
+  function cloudSavePayload() {
+    const st = storeRef() || {};
+    return {
+      player_seed: String(st.playerSeed || "").slice(0, 100),
+      generated_word_history: (Array.isArray(st.generatedWordHistory) ? st.generatedWordHistory : []).filter(v => typeof v === "string").slice(-90),
+      generated_puzzle_history: (Array.isArray(st.generatedPuzzleHistory) ? st.generatedPuzzleHistory : []).filter(v => typeof v === "string").slice(-24),
+      generated_count: Math.max(0, Math.min(1000000, Number(st.generatedCount) || 0)),
+      selected_char_id: String(st.selectedCharId || "c01").slice(0, 40),
+      companion_bond_xp: Math.max(0, Math.min(1000000, Number(addon.bond) || 0))
+    };
+  }
   async function syncCloud() {
-    const st=storeRef(); if (!supabaseClient) return;
-    const {data:{user}}=await supabaseClient.auth.getUser(); if(!user || !(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider==="google")) return;
-    const profile={id:user.id,display_name:st?.playerName||"Puzzle Explorer",avatar:st?.playerAvatar||"🧩"};
-    const {error:pErr}=await supabaseClient.from("profiles").upsert(profile);
-    if(pErr) { console.warn(pErr); return; }
-    // Client may only read its own progress. Reward writes are exclusively server-side.
-    const {data:cloud}=await supabaseClient.from("progress").select("*").eq("user_id",user.id).maybeSingle();
-    const feedback = $("cg-auth-feedback");
-    if (feedback) feedback.textContent = !cloud ? "Account linked. Your cloud progress row is initializing; local progress is preserved." : "Cloud profile linked. Verified rewards are managed by the server.";
+    if (!supabaseClient || cloudSyncBusy) return;
+    cloudSyncBusy = true;
+    try {
+      const st = storeRef();
+      const {data:{user}} = await supabaseClient.auth.getUser();
+      if (!user || !(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider === "google")) return;
+      const [{data:profile,error:pRead},{data:saveRow,error:sRead}] = await Promise.all([
+        supabaseClient.from("profiles").select("id,display_name,avatar,bio").eq("id",user.id).maybeSingle(),
+        supabaseClient.from("player_game_saves").select("save_data").eq("user_id",user.id).maybeSingle()
+      ]);
+      if (pRead) throw pRead;
+      if (sRead) throw sRead;
+      cloudSyncApplying = true;
+      if (profile) {
+        if (st) {
+          st.playerName = profile.display_name || st.playerName || "Puzzle Explorer";
+          st.playerAvatar = profile.avatar || st.playerAvatar || "🧩";
+          st.playerBio = profile.bio || "";
+        }
+      }
+      const remote = saveRow?.save_data || {};
+      if (st) {
+        st.playerSeed = String(remote.player_seed || st.playerSeed || "");
+        st.generatedWordHistory = mergeRecent(remote.generated_word_history, st.generatedWordHistory, 90);
+        st.generatedPuzzleHistory = mergeRecent(remote.generated_puzzle_history, st.generatedPuzzleHistory, 24);
+        st.generatedCount = Math.max(Number(remote.generated_count)||0, Number(st.generatedCount)||0);
+        if (remote.selected_char_id) st.selectedCharId = String(remote.selected_char_id).slice(0,40);
+      }
+      addon.bond = Math.max(Number(addon.bond)||0, Number(remote.companion_bond_xp)||0);
+      write(addon);
+      if (typeof window.saveStore === "function") window.saveStore();
+      cloudHydrated = true;
+      const current = storeRef() || {};
+      const profileRow = {
+        id:user.id,
+        display_name:String(current.playerName || "Puzzle Explorer").trim().slice(0,18) || "Puzzle Explorer",
+        avatar:String(current.playerAvatar || "🧩").slice(0,16),
+        bio:String(current.playerBio || "").slice(0,160)
+      };
+      const [{error:pWrite},{error:sWrite}] = await Promise.all([
+        supabaseClient.from("profiles").upsert(profileRow, {onConflict:"id"}),
+        supabaseClient.from("player_game_saves").upsert({user_id:user.id,save_data:cloudSavePayload(),updated_at:new Date().toISOString()}, {onConflict:"user_id"})
+      ]);
+      if (pWrite) throw pWrite;
+      if (sWrite) throw sWrite;
+      const feedback = $("cg-auth-feedback");
+      if (feedback) feedback.textContent = "Cloud save is synced. Your profile and AI crossword history are available on this account.";
+      const storage = $("profile-cloud-storage");
+      if (storage) storage.textContent = "Cloud synced";
+      const note = $("profile-cloud-note");
+      if (note) note.textContent = "Profile details and AI crossword history sync across devices. Local images remain on this device.";
+      window.renderProfilePage?.();
+    } catch (error) {
+      console.warn("[Crossword Go cloud sync]", error);
+      const feedback = $("cg-auth-feedback");
+      if (feedback) feedback.textContent = "Cloud sync is temporarily unavailable. Your local progress is safe; it will retry after your next change.";
+      const storage = $("profile-cloud-storage");
+      if (storage) storage.textContent = "Sync paused";
+    } finally {
+      cloudSyncApplying = false;
+      cloudSyncBusy = false;
+    }
+  }
+  async function persistCloudSave() {
+    if (!supabaseClient || !cloudHydrated || cloudSyncBusy) return;
+    try {
+      const {data:{user}} = await supabaseClient.auth.getUser();
+      if (!user || !(user.email_confirmed_at || user.confirmed_at || user.app_metadata?.provider === "google")) return;
+      const st = storeRef() || {};
+      const [{error:pErr},{error:sErr}] = await Promise.all([
+        supabaseClient.from("profiles").upsert({
+          id:user.id,
+          display_name:String(st.playerName || "Puzzle Explorer").trim().slice(0,18) || "Puzzle Explorer",
+          avatar:String(st.playerAvatar || "🧩").slice(0,16),
+          bio:String(st.playerBio || "").slice(0,160)
+        }, {onConflict:"id"}),
+        supabaseClient.from("player_game_saves").upsert({
+          user_id:user.id, save_data:cloudSavePayload(), updated_at:new Date().toISOString()
+        }, {onConflict:"user_id"})
+      ]);
+      if (pErr) throw pErr;
+      if (sErr) throw sErr;
+      const storage = $("profile-cloud-storage");
+      if (storage) storage.textContent = "Cloud synced";
+      const note = $("profile-cloud-note");
+      if (note) note.textContent = "Profile details and AI crossword history are synced to your account.";
+    } catch (error) {
+      console.warn("[Crossword Go cloud save]", error);
+      const storage = $("profile-cloud-storage");
+      if (storage) storage.textContent = "Sync paused";
+    }
+  }
+  function queueCloudSave() {
+    if (!cloudHydrated || cloudSyncApplying) return;
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(persistCloudSave, 1800);
+  }
+  const originalSaveStore = window.saveStore;
+  if (typeof originalSaveStore === "function" && !originalSaveStore.__phase12CloudWrapped) {
+    const wrappedSaveStore = function(...args) {
+      const result = originalSaveStore.apply(this,args);
+      queueCloudSave();
+      return result;
+    };
+    wrappedSaveStore.__phase12CloudWrapped = true;
+    window.saveStore = wrappedSaveStore;
   }
   function addEvent(name, properties={}) {
     if (!supabaseClient) return;
