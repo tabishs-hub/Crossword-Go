@@ -548,6 +548,7 @@ const store = {
   stageTheme: "theme-sky",
   unlockedIds: ["c01", "c02"],
   selectedCharId: "c01",
+  heroProgress: {},
   activeLevelId: "lvl1",
   cellPx: 36,
   customCharImages: {},
@@ -586,6 +587,7 @@ try {
   if (raw && typeof raw === "object") {
     Object.assign(store, raw);
     if (!Array.isArray(store.unlockedIds)) store.unlockedIds = ["c01", "c02"];
+    if (!store.heroProgress || typeof store.heroProgress !== "object" || Array.isArray(store.heroProgress)) store.heroProgress = {};
     if (!store.unlockedIds.includes("c01")) store.unlockedIds.push("c01");
     if (!store.unlockedIds.includes("c02")) store.unlockedIds.push("c02");
     if (!CHARACTERS.some(c => c.id === store.selectedCharId)) store.selectedCharId = "c01";
@@ -670,6 +672,26 @@ function ensureLevelState(lvl) {
 
 function getChar(id = store.selectedCharId) {
   return CHARACTERS.find(c => c.id === id) || CHARACTERS[0];
+}
+
+function getHeroProgress(id = store.selectedCharId) {
+  const saved = store.heroProgress[id];
+  const xp = Math.max(0, Number(saved?.xp) || 0);
+  const level = Math.min(10, 1 + Math.floor(xp / 100));
+  return { xp, level, next: level >= 10 ? 100 : xp % 100, totalForNext: level >= 10 ? 1000 : level * 100 };
+}
+
+function addHeroXP(id, amount) {
+  const before = getHeroProgress(id);
+  const current = store.heroProgress[id] || { xp: 0 };
+  current.xp = Math.min(900, Math.max(0, Number(current.xp) || 0) + amount);
+  store.heroProgress[id] = current;
+  const after = getHeroProgress(id);
+  if (after.level > before.level && id === store.selectedCharId) {
+    refreshCharacterUI(`Hero level up! ${getChar(id).name} reached level ${after.level}. Ability bonus improved.`, "happy");
+    SoundFX.unlock();
+  }
+  return after;
 }
 
 function getHeroAbility(ch) {
@@ -1170,7 +1192,8 @@ function refreshCharacterUI(line, mood) {
   if (nameLabel) nameLabel.textContent = ch.name;
   if (perkLine) {
     const ability = getHeroAbility(ch);
-    perkLine.textContent = `Perk: ${ch.perk} • ${ability.name}: ${ability.description}`;
+    const progress = getHeroProgress(ch.id);
+    perkLine.textContent = `Lv.${progress.level} • ${progress.xp}/${progress.totalForNext} Hero XP • ${ability.name}: ${ability.description} • +${(progress.level - 1) * 2} upgrade bonus`;
   }
 
   const rig = document.getElementById("character-rig");
@@ -1426,9 +1449,12 @@ function handleLetterInput(ch) {
       const firstWordInPuzzle = !store.wordRewards.some(key => key.startsWith(`${lvl.id}:`));
       const firstSolve = recordWordSolved(lvl, newlySolved);
       const ability = getHeroAbility(activeCh);
-      const abilityBonus = firstSolve ? ability.bonus(store.comboCount, newlySolved, firstWordInPuzzle) : 0;
+      const abilityBase = firstSolve ? ability.bonus(store.comboCount, newlySolved, firstWordInPuzzle) : 0;
+      const heroLevel = getHeroProgress(activeCh.id).level;
+      const abilityBonus = abilityBase ? abilityBase + (heroLevel - 1) * 2 : 0;
       const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep) + abilityBonus;
       if (firstSolve) {
+        addHeroXP(activeCh.id, 10);
         progressDailyQuest("words", 1);
         store.coins += earned;
         recordCoinEarning(earned);
