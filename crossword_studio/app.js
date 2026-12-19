@@ -1132,6 +1132,9 @@ function initProfilePage() {
 let puzzleSolution = [];
 let lastPopped = null;
 let hintOpen = false;
+let currentHintText = "";
+let lastHintVariant = -1;
+const HINT_COIN_COST = 15;
 let onlyUnsolved = false;
 let rosterFilter = "all";
 
@@ -1198,6 +1201,7 @@ function switchLevel(levelId) {
   ensureLevelState(lvl);
   puzzleSolution = buildSolution(lvl);
   hintOpen = false;
+  currentHintText = "";
   store.cellPx = lvl.size >= 17 ? 32 : lvl.size <= 13 ? 38 : 36;
   document.documentElement.style.setProperty("--cell-size", `${store.cellPx}px`);
   saveStore();
@@ -1409,14 +1413,37 @@ function jumpClue(step) {
   renderPuzzle();
 }
 
+function buildDynamicHint(clue) {
+  const definition = String(clue.clue || "Think about the meaning of the clue").trim().replace(/[.!?]+$/, "");
+  const answer = String(clue.word || "");
+  const first = answer ? answer[0].toUpperCase() : "";
+  const count = Number(clue.length || answer.length || 0);
+  const variants = [
+    `Put the clue in your own words: “${definition}”. What word fits that meaning?`,
+    `Think of a common word for “${definition}”. Check the crossing letters as you narrow it down.`,
+    count ? `This answer has ${count} letters. Look for a word that matches: “${definition}”.` : `Focus on the key idea: “${definition}”. Which word describes it?`,
+    first ? `A small nudge: it starts with “${first}”. Now match the rest to “${definition}”.` : `Try a synonym for “${definition}”, then use the crossing letters to confirm it.`
+  ];
+  let next = Math.floor(Math.random() * variants.length);
+  if (next === lastHintVariant) next = (next + 1 + Math.floor(Math.random() * (variants.length - 1))) % variants.length;
+  lastHintVariant = next;
+  return variants[next];
+}
+
 function showWordHint() {
   const clue = getActiveClue();
-  const activeLevel = getActiveLevel();
-  if (activeLevel.isCloud && !hintOpen && cloudAttemptId && window.CrosswordGoCloud) window.CrosswordGoCloud.recordVerifiedHint(cloudAttemptId).catch(err => refreshCharacterUI(err.message, "oops"));
-  if (!hintOpen) store.playerStats.hintsUsed += 1;
-  hintOpen = !hintOpen;
+  if (!clue || !clue.word && !clue.clue) return;
+  if ((Number(store.coins) || 0) < HINT_COIN_COST) {
+    refreshCharacterUI(`You need ${HINT_COIN_COST} coins for a hint. Solve words or complete quests to earn more.`, "oops");
+    return;
+  }
+  store.coins -= HINT_COIN_COST;
+  store.playerStats.hintsUsed = (Number(store.playerStats.hintsUsed) || 0) + 1;
+  currentHintText = buildDynamicHint(clue);
+  hintOpen = true;
   saveStore();
-  refreshCharacterUI(`Hint: ${clue.hint}`, "think");
+  syncHeaderUI();
+  refreshCharacterUI(`Hint (${HINT_COIN_COST} coins): ${currentHintText}`, "think");
   renderPuzzle();
 }
 
@@ -1695,7 +1722,7 @@ function renderPuzzle() {
 
   const hintDrawer = document.getElementById("hint-drawer");
   if (hintDrawer) {
-    hintDrawer.textContent = `💡 ${activeClue.hint}`;
+    hintDrawer.textContent = `💡 ${currentHintText || "Spend 15 coins to get a fresh hint for this clue."}`;
     hintDrawer.classList.toggle("open", hintOpen);
   }
 
@@ -1757,6 +1784,7 @@ function renderPuzzle() {
                 st.direction = cellClues[0].dir;
               }
               hintOpen = false;
+              currentHintText = "";
               saveStore();
               renderPuzzle();
             }
@@ -1805,6 +1833,7 @@ function renderPuzzle() {
         st.direction = w.dir;
         st.cursor = { r: w.r, c: w.c };
         hintOpen = false;
+        currentHintText = "";
         saveStore();
         renderPuzzle();
       });
