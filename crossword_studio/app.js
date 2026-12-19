@@ -1423,9 +1423,10 @@ function handleLetterInput(ch) {
     } else {
       store.comboCount += 1;
       const activeCh = getChar();
+      const firstWordInPuzzle = !store.wordRewards.some(key => key.startsWith(`${lvl.id}:`));
       const firstSolve = recordWordSolved(lvl, newlySolved);
       const ability = getHeroAbility(activeCh);
-      const abilityBonus = firstSolve ? ability.bonus(store.comboCount, newlySolved, store.playerStats.wordsSolved === 1) : 0;
+      const abilityBonus = firstSolve ? ability.bonus(store.comboCount, newlySolved, firstWordInPuzzle) : 0;
       const earned = 15 + activeCh.bonusPerWord + Math.min(30, (store.comboCount - 1) * activeCh.streakStep) + abilityBonus;
       if (firstSolve) {
         progressDailyQuest("words", 1);
