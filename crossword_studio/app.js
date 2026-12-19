@@ -549,6 +549,7 @@ const store = {
   unlockedIds: ["c01", "c02"],
   selectedCharId: "c01",
   heroProgress: {},
+  heroMilestones: {},
   activeLevelId: "lvl1",
   cellPx: 36,
   customCharImages: {},
@@ -588,6 +589,7 @@ try {
     Object.assign(store, raw);
     if (!Array.isArray(store.unlockedIds)) store.unlockedIds = ["c01", "c02"];
     if (!store.heroProgress || typeof store.heroProgress !== "object" || Array.isArray(store.heroProgress)) store.heroProgress = {};
+    if (!store.heroMilestones || typeof store.heroMilestones !== "object" || Array.isArray(store.heroMilestones)) store.heroMilestones = {};
     if (!store.unlockedIds.includes("c01")) store.unlockedIds.push("c01");
     if (!store.unlockedIds.includes("c02")) store.unlockedIds.push("c02");
     if (!CHARACTERS.some(c => c.id === store.selectedCharId)) store.selectedCharId = "c01";
@@ -676,9 +678,20 @@ function getChar(id = store.selectedCharId) {
 
 function getHeroProgress(id = store.selectedCharId) {
   const saved = store.heroProgress[id];
-  const xp = Math.max(0, Number(saved?.xp) || 0);
+  const xp = Math.min(900, Math.max(0, Number(saved?.xp) || 0));
   const level = Math.min(10, 1 + Math.floor(xp / 100));
-  return { xp, level, next: level >= 10 ? 100 : xp % 100, totalForNext: level >= 10 ? 1000 : level * 100 };
+  return { xp, level, next: level >= 10 ? 0 : xp % 100, totalForNext: level >= 10 ? 900 : level * 100 };
+}
+
+const HERO_MILESTONES = [
+  { level: 3, coins: 25, title: "Rising Solver" },
+  { level: 5, coins: 50, title: "Grid Specialist" },
+  { level: 7, coins: 75, title: "Clue Veteran" },
+  { level: 10, coins: 150, title: "Grid Legend" }
+];
+
+function getHeroTitle(level) {
+  return [...HERO_MILESTONES].reverse().find(milestone => level >= milestone.level)?.title || "Newcomer";
 }
 
 function addHeroXP(id, amount) {
@@ -687,8 +700,17 @@ function addHeroXP(id, amount) {
   current.xp = Math.min(900, Math.max(0, Number(current.xp) || 0) + amount);
   store.heroProgress[id] = current;
   const after = getHeroProgress(id);
+  if (!store.heroMilestones || typeof store.heroMilestones !== "object" || Array.isArray(store.heroMilestones)) store.heroMilestones = {};
+  const claimed = Array.isArray(store.heroMilestones[id]) ? store.heroMilestones[id] : [];
+  const earned = HERO_MILESTONES.filter(m => before.level < m.level && after.level >= m.level && !claimed.includes(m.level));
+  earned.forEach(m => {
+    store.coins += m.coins;
+    claimed.push(m.level);
+  });
+  store.heroMilestones[id] = claimed;
   if (after.level > before.level && id === store.selectedCharId) {
-    refreshCharacterUI(`Hero level up! ${getChar(id).name} reached level ${after.level}. Ability bonus improved.`, "happy");
+    const rewardText = earned.length ? ` Milestone reward: +${earned.reduce((sum, m) => sum + m.coins, 0)} coins.` : "";
+    refreshCharacterUI(`Hero level up! ${getChar(id).name} reached level ${after.level}.${rewardText}`, "happy");
     SoundFX.unlock();
   }
   return after;
@@ -1163,7 +1185,7 @@ function renderMiniRoster() {
     btn.innerHTML = `
       <span>#${globalIdx} ${ch.name}</span>
       <span style="font-size:0.64rem; color:${unlocked ? "var(--accent)" : "var(--gold)"};">
-        ${ch.gender[0]} • ${unlocked ? "Ready" : ch.cost + "🪙"}
+        ${ch.gender[0]} • ${unlocked ? `Lv.${getHeroProgress(ch.id).level} • ${getHeroTitle(getHeroProgress(ch.id).level)}` : ch.cost + "🪙"}
       </span>
     `;
     btn.addEventListener("click", () => {
@@ -1193,7 +1215,7 @@ function refreshCharacterUI(line, mood) {
   if (perkLine) {
     const ability = getHeroAbility(ch);
     const progress = getHeroProgress(ch.id);
-    perkLine.textContent = `Lv.${progress.level} • ${progress.xp}/${progress.totalForNext} Hero XP • ${ability.name}: ${ability.description} • +${(progress.level - 1) * 2} upgrade bonus`;
+    perkLine.textContent = `Lv.${progress.level} • ${progress.level >= 10 ? "MAX" : progress.xp + "/ " + progress.totalForNext + " XP"} • ${getHeroTitle(progress.level)} • ${ability.name}: ${ability.description} • +${(progress.level - 1) * 2} upgrade bonus`;
   }
 
   const rig = document.getElementById("character-rig");
