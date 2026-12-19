@@ -48,6 +48,7 @@
       ['index.html', 'Home', I.home, ['index.html', '']],
       ['daily.html', 'Quests', I.quests, ['daily.html']],
       ['play.html', 'Play', I.play, ['play.html']],
+      ['story.html', 'Story', I.flag, ['story.html']],
       ['roster.html', 'Heroes', I.heroes, ['roster.html']],
       ['achievements.html', 'Achievements', I.sparkle, ['achievements.html']]
     ];
@@ -64,7 +65,7 @@
   /* Global top-left account/navigation drawer */
   (function installMenuDrawer(){
     if(document.querySelector('.cg-menu-overlay'))return;
-    const overlay=document.createElement('div');overlay.className='cg-menu-overlay';overlay.innerHTML='<button class="cg-menu-backdrop" data-menu-close aria-label="Close menu"></button><aside class="cg-menu-drawer" aria-label="Main menu"><div class="cg-menu-head"><strong>Crossword Go!</strong><button type="button" data-menu-close aria-label="Close menu">×</button></div><a href="index.html">⌂ <span>Home</span></a><a href="play.html">▶ <span>Play</span></a><a href="daily.html">☑ <span>Daily quests</span></a><a href="achievements.html">✦ <span>Achievements</span></a><a href="roster.html">♙ <span>Heroes</span></a><a href="profile.html">◎ <span>Player profile</span></a><a href="settings.html">⚙ <span>Settings</span></a><div class="cg-menu-divider"></div><a class="cg-menu-account" href="login.html">Sign in / Create account ↗</a></aside>';
+    const overlay=document.createElement('div');overlay.className='cg-menu-overlay';overlay.innerHTML='<button class="cg-menu-backdrop" data-menu-close aria-label="Close menu"></button><aside class="cg-menu-drawer" aria-label="Main menu"><div class="cg-menu-head"><strong>Crossword Go!</strong><button type="button" data-menu-close aria-label="Close menu">×</button></div><a href="index.html">⌂ <span>Home</span></a><a href="play.html">▶ <span>Play</span></a><a href="story.html">🗺️ <span>Story Mode</span></a><a href="daily.html">☑ <span>Daily quests</span></a><a href="achievements.html">✦ <span>Achievements</span></a><a href="roster.html">♙ <span>Heroes</span></a><a href="profile.html">◎ <span>Player profile</span></a><a href="settings.html">⚙ <span>Settings</span></a><div class="cg-menu-divider"></div><a class="cg-menu-account" href="login.html">Sign in / Create account ↗</a></aside>';
     document.body.appendChild(overlay);
     const close=()=>{overlay.classList.remove('open');document.body.classList.remove('cg-menu-open');};
     document.addEventListener('click',e=>{if(e.target.closest('[data-menu-toggle]')){overlay.classList.add('open');document.body.classList.add('cg-menu-open');}if(e.target.closest('[data-menu-close]'))close();});
