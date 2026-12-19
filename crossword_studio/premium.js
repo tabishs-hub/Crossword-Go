@@ -341,7 +341,7 @@
       };
       try {
         const { data, error } = await client.functions.invoke('companion-chat', {
-          body: { message, history: history.slice(-8), context }
+          body: { message, history: history.slice(-12), context }
         });
         if (error) {
           let detail = error.message || 'AI request failed.';
@@ -351,7 +351,7 @@
         if (!data?.reply) throw new Error(data?.error || 'No reply received.');
         addMessage('companion', data.reply);
         history.push({ role: 'user', text: message }, { role: 'model', text: data.reply });
-        if (history.length > 8) history.splice(0, history.length - 8);
+        if (history.length > 12) history.splice(0, history.length - 12);
         status.textContent = '';
         rig?.classList.remove('react-think','react-oops'); rig?.classList.add('react-happy');
         setTimeout(() => rig?.classList.remove('react-happy'), 1200);
