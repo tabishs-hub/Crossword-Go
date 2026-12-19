@@ -10,18 +10,7 @@ alter table public.daily_quest_claims enable row level security;
 revoke all on public.daily_quest_claims from anon, authenticated;
 grant select, insert on public.daily_quest_claims to service_role;
 
-create or replace function public.get_public_leaderboard(p_limit integer default 50)
-returns table(rank_position bigint, user_id uuid, username text, display_name text, rank_points bigint, xp bigint)
-language sql stable security definer set search_path = ''
-as $$
-  select dense_rank() over(order by pr.rank_points desc, pr.xp desc),
-         p.id, p.username, p.display_name, pr.rank_points, pr.xp
-  from public.profiles p join public.progress pr on pr.user_id = p.id
-  order by pr.rank_points desc, pr.xp desc
-  limit least(greatest(coalesce(p_limit,50),1),100);
-$$;
-revoke all on function public.get_public_leaderboard(integer) from public;
-grant execute on function public.get_public_leaderboard(integer) to anon, authenticated;
+-- Keep the existing secure get_public_leaderboard(integer) wrapper; its return shape already matches the UI.
 
 create or replace function public.claim_daily_quest_reward(
   p_user_id uuid, p_quest_date date, p_quest_code text
