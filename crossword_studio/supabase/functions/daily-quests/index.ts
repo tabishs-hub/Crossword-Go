@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
         admin.from("puzzle_attempts").select("id", { count: "exact", head: true })
           .eq("user_id", user.id).eq("verified", true).lte("elapsed_seconds", 180),
         admin.from("puzzle_attempts").select("created_at")
-          .eq("user_id", user.id).eq("verified", true).order("created_at", { ascending: true }).limit(10000),
+          .eq("user_id", user.id).eq("verified", true).order("created_at", { ascending: false }).limit(10000),
       ]);
       if (totalResult.error || noHintResult.error || fastResult.error || datesResult.error) {
         return json({ error: "achievement_read_failed" }, 500);
