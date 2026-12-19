@@ -75,7 +75,7 @@
   }
   function classify(line, mood) {
     const value = String(line || "");
-    
+    if (/answers were verified/i.test(value)) return "complete";
     if (/hint:/i.test(value)) return "hint";
     if (mood === "oops" || /wrong|need fixing|rejected/i.test(value)) return "wrong";
     if (/combo x([3-9]|[1-9]\d)/i.test(value)) return "streak";
