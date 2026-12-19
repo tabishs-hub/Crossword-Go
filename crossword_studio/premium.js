@@ -316,7 +316,28 @@
         })(),
         level: (() => { try { return getPlayerLevel(); } catch (_) { return 1; } })(),
         topic: (() => { try { return getActiveLevel()?.category || getActiveLevel()?.title || 'general'; } catch (_) { return 'general'; } })(),
-        puzzleHint: document.getElementById('active-clue-text')?.textContent || 'No clue selected'
+        puzzleHint: document.getElementById('active-clue-text')?.textContent || 'No clue selected',
+        clueNumberAndDirection: document.getElementById('active-clue-tag')?.textContent || '',
+        visiblePattern: document.getElementById('active-pattern')?.textContent || '',
+        progress: {
+          letters: document.getElementById('progress-text')?.textContent || '',
+          words: document.getElementById('words-text')?.textContent || '',
+          combo: document.getElementById('combo-text')?.textContent || '',
+          elapsed: document.getElementById('timer-text')?.textContent || ''
+        },
+        companionBond: (() => {
+          try { return window.CrosswordGoCompanion?.getBond?.() || null; } catch (_) { return null; }
+        })(),
+        playerStats: (() => {
+          try {
+            const current = window.store || {};
+            return {
+              coins: Number(current.coins) || 0,
+              streak: Number(current.streak) || 0,
+              rank: current.rank || current.rankName || ''
+            };
+          } catch (_) { return {}; }
+        })()
       };
       try {
         const { data, error } = await client.functions.invoke('companion-chat', {
